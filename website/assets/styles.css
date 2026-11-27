@@ -182,7 +182,7 @@ summary:focus-visible {
 }
 
 .container {
-  max-width: 880px;
+  max-width: 960px;
   margin-inline: auto;
   padding-inline: 18px;
 }
@@ -456,10 +456,110 @@ html[lang="en"] .hero-title {
   text-decoration: none;
 }
 
+/* App Store & Google Play Buttons */
+.store-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.store-actions + .hero-actions {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(174, 199, 180, 0.2);
+}
+
+.store-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 184px;
+  min-height: 50px;
+  padding: 9px 17px;
+  border-radius: 12px;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.store-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  text-decoration: none;
+}
+
+.store-btn-primary {
+  background-color: var(--gold);
+  color: var(--on-gold);
+  border: 1px solid var(--gold);
+}
+
+.store-btn-primary:hover {
+  filter: brightness(0.96);
+  color: var(--on-gold);
+}
+
+.store-btn-secondary {
+  background-color: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+.store-btn-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.hero-panel .store-btn-secondary {
+  background-color: rgba(6, 29, 24, 0.78);
+  color: var(--hero-ink);
+  border: 1px solid rgba(249, 200, 117, 0.52);
+}
+
+.hero-panel .store-btn-secondary:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.store-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.store-icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.store-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  text-align: start;
+}
+
+.store-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.88;
+}
+
+.store-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  font-family: 'Poppins', 'Cairo', sans-serif;
+}
+
 /* Summary Grid */
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -794,12 +894,17 @@ html[lang="en"] .hero-title {
   .header-inner {
     gap: 10px;
   }
+  .store-btn {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
 }
 
 @media print {
   .site-header,
   .header-controls,
   .hero-actions,
+  .store-actions,
   .toc-panel {
     display: none !important;
   }

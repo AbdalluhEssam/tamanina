@@ -9,6 +9,8 @@ window.TAMANINA_SITE_CONFIG = {
   effectiveDateAr: '25 نوفمبر 2026',
   effectiveDateEn: 'November 25, 2026',
   appVersion: '1.0.1',
+  appStoreUrl: 'https://apps.apple.com/us/app/%D8%B7%D9%85%D8%A3%D9%86%D9%8A%D9%86%D8%A9-tamanina/id6838930234',
+  googlePlayUrl: 'https://play.google.com/store/apps/details?id=com.abdalluh.tamanina',
 };
 
 (function () {
@@ -105,6 +107,14 @@ window.TAMANINA_SITE_CONFIG = {
         </div>
 
         <div class="footer-links">
+          <a href="${cfg.appStoreUrl}" target="_blank" rel="noopener noreferrer">
+            <span data-lang="ar">تحميل للآيفون (App Store)</span>
+            <span data-lang="en">App Store (iOS)</span>
+          </a>
+          <a href="${cfg.googlePlayUrl}" target="_blank" rel="noopener noreferrer">
+            <span data-lang="ar">تحميل للأندرويد (Google Play)</span>
+            <span data-lang="en">Google Play (Android)</span>
+          </a>
           <a href="./help.html">
             <span data-lang="ar">مركز المساعدة</span>
             <span data-lang="en">Help &amp; Support</span>
@@ -145,6 +155,19 @@ window.TAMANINA_SITE_CONFIG = {
       el.setAttribute('href', `mailto:${cfg.supportEmail}`);
       if (!el.dataset.keepText) {
         el.textContent = cfg.supportEmail;
+      }
+    });
+    const storeUrls = {
+      ios: cfg.appStoreUrl,
+      android: cfg.googlePlayUrl,
+    };
+    document.querySelectorAll('[data-store-link]').forEach((el) => {
+      const store = el.getAttribute('data-store-link');
+      const url = store && storeUrls[store];
+      if (url) {
+        el.setAttribute('href', url);
+        el.setAttribute('target', '_blank');
+        el.setAttribute('rel', 'noopener noreferrer');
       }
     });
   }
