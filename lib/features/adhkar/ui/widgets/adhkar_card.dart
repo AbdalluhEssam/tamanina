@@ -20,6 +20,7 @@ class AdhkarCard extends StatefulWidget {
     this.collection = 'default',
     this.onCopy,
     this.onShare,
+    this.onProgress,
   });
 
   final AdhkarModel adhkar;
@@ -27,35 +28,36 @@ class AdhkarCard extends StatefulWidget {
   final VoidCallback onFavorite;
   final VoidCallback? onCopy;
   final VoidCallback? onShare;
+  final VoidCallback? onProgress;
+
+  static String _dayKey(String collection, AdhkarModel entry, DateTime date) =>
+      'adhkar_${collection}_${entry.id}_${WorshipLog.day(date).toIso8601String().split('T').first}';
+
+  static int countForToday(
+    SharedPreferences prefs,
+    String collection,
+    AdhkarModel entry,
+  ) => (prefs.getInt(_dayKey(collection, entry, DateTime.now())) ?? 0).clamp(
+    0,
+    entry.count,
+  );
 
   @override
   State<AdhkarCard> createState() => _AdhkarCardState();
 }
 
 class _AdhkarCardState extends State<AdhkarCard> {
-  late final SharedPreferences _prefs;
-  late final String _key;
-  late int _count;
-
-  @override
-  void initState() {
-    super.initState();
-    _prefs = sl<SharedPreferences>();
-    final today = WorshipLog.day(
-      DateTime.now(),
-    ).toIso8601String().split('T').first;
-    _key = 'adhkar_${widget.collection}_${widget.adhkar.id}_$today';
-    _count = (_prefs.getInt(_key) ?? 0).clamp(0, widget.adhkar.count);
-  }
+  final _prefs = sl<SharedPreferences>();
 
   @override
   Widget build(BuildContext context) {
     final entry = widget.adhkar;
     final theme = Theme.of(context);
-    final done = _count >= entry.count;
+    final count = AdhkarCard.countForToday(_prefs, widget.collection, entry);
+    final done = count >= entry.count;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -101,37 +103,59 @@ class _AdhkarCardState extends State<AdhkarCard> {
                       ),
                 ],
               ),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: done ? 1 : count / entry.count,
+                minHeight: 3,
+                color: theme.colorScheme.secondary,
+                backgroundColor: theme.colorScheme.outlineVariant,
+              ),
+            ),
             const SizedBox(height: 8),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 4,
               runSpacing: 4,
               children: [
-                FilledButton.tonal(
+                FilledButton.tonalIcon(
+                  icon: Icon(
+                    done ? Icons.check_rounded : Icons.add_rounded,
+                    size: 18,
+                  ),
                   onPressed: done
                       ? null
                       : () {
-                          setState(() => _count++);
-                          unawaited(_prefs.setInt(_key, _count));
+                          final key = AdhkarCard._dayKey(
+                            widget.collection,
+                            entry,
+                            DateTime.now(),
+                          );
+                          final previous = _prefs.getInt(key) ?? 0;
+                          if (previous >= entry.count) return;
+                          final next = previous + 1;
+                          setState(() => unawaited(_prefs.setInt(key, next)));
+                          widget.onProgress?.call();
                           if (context
                               .read<SettingsCubit>()
                               .currentSettings
                               .vibrationEnabled) {
                             HapticFeedback.selectionClick();
                           }
-                          if (_count == entry.count) {
+                          if (next == entry.count) {
                             unawaited(
                               WorshipLog.record(WorshipActivity.adhkar),
                             );
                           }
                         },
-                  child: Text(
+                  label: Text(
                     done
                         ? appText(context, 'اكتمل', 'Complete')
                         : appText(
                             context,
-                            'عدّ التكرار ($_count/${entry.count})',
-                            'Count ($_count/${entry.count})',
+                            'تكرار $count من ${entry.count}',
+                            '$count of ${entry.count}',
                           ),
                   ),
                 ),

@@ -112,9 +112,11 @@ class HomeWorshipTracker extends StatelessWidget {
                 Expanded(
                   flex: 4,
                   child: _SummaryAction(
-                    icon: Icons.star_rounded,
-                    label: appText(context, 'نقاط اليوم', 'Daily score'),
-                    value: WorshipLog.dailyScore(today).toString(),
+                    icon: Icons.date_range_outlined,
+                    label: appText(context, 'أيام متتالية', 'Day streak'),
+                    value: MaterialLocalizations.of(
+                      context,
+                    ).formatDecimal(WorshipLog.currentStreak(date: today)),
                     onTap: onOpenStatistics,
                   ),
                 ),

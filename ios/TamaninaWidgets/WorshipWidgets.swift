@@ -1,5 +1,5 @@
 // Hallmark · Tamanina home-screen widgets · native component redesign · v2.0.0
-// Prayer and remembrance artwork sits behind native text and live widget data.
+// Prayer time and remembrance text lead on a shared pine surface.
 import SwiftUI
 import WidgetKit
 
@@ -7,13 +7,13 @@ private let sharedGroup = "group.com.abdalluh.tamanina"
 
 private enum WidgetStyle {
     // Matches the app's WorshipPalette.
-    static let pine = Color(red: 25.0 / 255, green: 65.0 / 255, blue: 56.0 / 255)
     static let deepPine = Color(red: 13.0 / 255, green: 47.0 / 255, blue: 39.0 / 255)
     static let shade = Color(red: 5.0 / 255, green: 30.0 / 255, blue: 25.0 / 255)
     static let gold = Color(red: 249.0 / 255, green: 200.0 / 255, blue: 117.0 / 255)
     static let ink = Color(red: 245.0 / 255, green: 243.0 / 255, blue: 234.0 / 255)
     static let secondary = Color(red: 186.0 / 255, green: 207.0 / 255, blue: 196.0 / 255)
-    static let rule = secondary.opacity(0.24)
+    static let rule = secondary.opacity(0.22)
+    static let selection = gold.opacity(0.17)
 
     static let caption: CGFloat = 11
     static let body: CGFloat = 13
@@ -314,7 +314,7 @@ private struct WorshipProvider: TimelineProvider {
 private struct WidgetSurface: View {
     var body: some View {
         LinearGradient(
-            colors: [WidgetStyle.pine, WidgetStyle.deepPine, WidgetStyle.shade],
+            colors: [WidgetStyle.deepPine, WidgetStyle.shade],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
@@ -326,7 +326,7 @@ private struct WidgetMetrics {
     let size: CGSize
 
     var short: Bool { size.height < 150 }
-    var inset: CGFloat { wide ? 15 : 11 }
+    var inset: CGFloat { wide ? 17 : 13 }
     var focusTimeSize: CGFloat { wide ? (short ? 27 : 30) : (short ? 28 : 31) }
 }
 
@@ -366,19 +366,7 @@ private struct WorshipCanvas: View {
         .foregroundStyle(WidgetStyle.ink)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
-        .overlay {
-            ContainerRelativeShape()
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [WidgetStyle.gold.opacity(0.70), WidgetStyle.rule, WidgetStyle.rule,
-                                 WidgetStyle.gold.opacity(0.48)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-                .accessibilityHidden(true)
-        }
+
     }
 }
 
@@ -414,8 +402,8 @@ private struct WidgetLabel: View {
                 .accessibilityHidden(true)
                 .worshipAccent()
         }
-        .font(.system(size: WidgetStyle.caption, weight: .medium))
-        .foregroundStyle(WidgetStyle.secondary)
+        .font(.system(size: WidgetStyle.caption, weight: .semibold))
+        .foregroundStyle(WidgetStyle.ink)
     }
 }
 
@@ -431,7 +419,11 @@ private struct PrayerContent: View {
         VStack(spacing: 0) {
             ZStack(alignment: .bottomTrailing) {
                 Artwork(name: metrics.wide ? "prayer_panorama" : "prayer_dome", mirror: !arabic)
-                    .frame(width: metrics.size.width * (metrics.wide ? 0.72 : 0.83))
+                    .frame(width: metrics.size.width * (metrics.wide ? 0.62 : 0.76))
+                    .opacity(0.75)
+                    .mask {
+                        LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                    }
                 VStack(alignment: .leading, spacing: 0) {
                     WidgetLabel(
                         text: schedule.isTomorrow ? (arabic ? "الصلاة القادمة غدًا" : "Next prayer tomorrow")
@@ -555,12 +547,7 @@ private struct PrayerContent: View {
         .background {
             if selected {
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(LinearGradient(colors: [WidgetStyle.gold.opacity(0.37), WidgetStyle.gold.opacity(0.08)],
-                                         startPoint: .top, endPoint: .bottom))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 10)
-                            .strokeBorder(WidgetStyle.gold.opacity(0.8), lineWidth: 0.7)
-                    }
+                    .fill(WidgetStyle.selection)
             }
         }
         .accessibilityElement(children: .combine)
@@ -585,7 +572,11 @@ private struct DhikrContent: View {
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             Artwork(name: "lantern", mirror: !arabic)
-                .frame(width: metrics.size.width * (metrics.wide ? 0.51 : 0.69))
+                .frame(width: metrics.size.width * (metrics.wide ? 0.45 : 0.64))
+                .opacity(metrics.wide ? 0.73 : 0.42)
+                .mask {
+                    LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                }
             VStack(alignment: .leading, spacing: 0) {
                 WidgetLabel(text: arabic ? "لحظة للذِّكر" : "Moment of dhikr", symbol: "book")
                 Spacer(minLength: 4)
@@ -623,44 +614,65 @@ private struct ShortcutContent: View {
     let entry: WorshipEntry
     let metrics: WidgetMetrics
 
+    private var arabic: Bool { entry.snapshot.arabic }
+
     var body: some View {
-        let arabic = entry.snapshot.arabic
-        if kind == .tasbeeh {
-            ZStack {
-                Artwork(name: "beads")
-                VStack(spacing: 0) {
+        ZStack(alignment: .bottomTrailing) {
+            if let art {
+                Artwork(name: art, mirror: !arabic)
+                    .frame(width: metrics.size.width * 0.78)
+                    .opacity(0.70)
+                    .mask {
+                        LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                    }
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                WidgetLabel(text: kind.name(arabic: arabic), symbol: symbol)
+                Spacer(minLength: 5)
+                if kind == .tasbeeh {
                     Text(entry.tasbeeh.formatted())
-                        .font(.system(size: metrics.size.height * 0.23, weight: .semibold).monospacedDigit())
+                        .font(.system(size: metrics.short ? 32 : 37, weight: .semibold).monospacedDigit())
                         .foregroundStyle(WidgetStyle.gold)
                         .worshipAccent()
                     Text(arabic ? "تسبيحة" : "Dhikr count")
-                        .font(.system(size: WidgetStyle.body, weight: .medium))
-                }
-                .offset(y: -metrics.size.height * 0.035)
-                .accessibilityElement(children: .combine)
-            }
-        } else {
-            ZStack {
-                if kind == .quran {
-                    Image(systemName: "book")
-                        .font(.system(size: metrics.size.height * 0.33, weight: .light))
-                        .foregroundStyle(WidgetStyle.gold)
-                        .offset(y: -metrics.size.height * 0.10)
-                        .worshipAccent()
-                        .accessibilityHidden(true)
+                        .font(.system(size: WidgetStyle.body))
+                        .foregroundStyle(WidgetStyle.secondary)
                 } else {
-                    Artwork(name: kind == .morning ? "morning" : "evening")
+                    Text(action)
+                        .font(.system(size: metrics.short ? 16 : 18, weight: .semibold))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.82)
                 }
-                VStack {
-                    Spacer()
-                    Text(kind.name(arabic: arabic))
-                        .font(.system(size: metrics.short ? 15 : 17, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.78)
-                        .padding(.bottom, metrics.short ? 17 : 20)
-                }
-                .padding(.horizontal, 10)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .padding(metrics.inset)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private var art: String? {
+        switch kind {
+        case .tasbeeh: return "beads"
+        case .morning: return "morning"
+        case .evening: return "evening"
+        default: return nil
+        }
+    }
+
+    private var symbol: String {
+        switch kind {
+        case .tasbeeh: return "hand.tap"
+        case .morning: return "sunrise"
+        case .evening: return "sunset"
+        default: return "book"
+        }
+    }
+
+    private var action: String {
+        switch kind {
+        case .morning: return arabic ? "ابدأ أذكارك" : "Start your adhkar"
+        case .evening: return arabic ? "اقرأ وردك" : "Read your adhkar"
+        default: return arabic ? "تابع القراءة" : "Continue reading"
         }
     }
 }

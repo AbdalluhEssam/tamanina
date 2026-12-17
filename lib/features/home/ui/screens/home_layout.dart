@@ -14,6 +14,7 @@ import '../../../../core/services/notification_service_enhanced.dart';
 import '../../../../core/services/prayer_service_enhanced.dart';
 import '../../../../core/services/service_locator.dart';
 import '../../../../core/services/worship_shortcuts.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../../../quran/ui/screens/quran_tab_screen.dart';
 import '../../../settings/ui/screens/production_settings_screen.dart';
@@ -208,14 +209,19 @@ class _HomeNavigation extends StatelessWidget {
       ],
     );
 
-    return Scaffold(
-      backgroundColor: isHome ? colors.background : null,
-      appBar: isHome ? null : AppBar(title: Text(labels[index])),
-      body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: theme.brightness == Brightness.dark
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.dark,
-        child: SafeArea(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.systemBars(
+        theme.brightness,
+        wide
+            ? (isHome ? colors.background : theme.scaffoldBackgroundColor)
+            : useHomePalette
+            ? colors.surface
+            : theme.colorScheme.surface,
+      ),
+      child: Scaffold(
+        backgroundColor: isHome ? colors.background : null,
+        appBar: isHome ? null : AppBar(title: Text(labels[index])),
+        body: SafeArea(
           top: isHome,
           bottom: wide,
           child: Row(
@@ -241,12 +247,12 @@ class _HomeNavigation extends StatelessWidget {
             ],
           ),
         ),
+        bottomNavigationBar: wide
+            ? null
+            : useHomePalette
+            ? _HomeNavigationBar(child: bar)
+            : bar,
       ),
-      bottomNavigationBar: wide
-          ? null
-          : useHomePalette
-          ? _HomeNavigationBar(child: bar)
-          : bar,
     );
   }
 }

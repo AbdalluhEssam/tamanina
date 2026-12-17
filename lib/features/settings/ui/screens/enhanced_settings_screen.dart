@@ -6,6 +6,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/cubit/theme/theme_cubit.dart';
 import '../../../../core/services/prayer_service.dart';
 import '../../../../core/services/location_service.dart';
+import '../../../../core/widgets/tamanina_ui.dart';
 
 /// شاشة الإعدادات المحسنة
 /// Enhanced Settings Screen
@@ -485,57 +486,35 @@ class _EnhancedSettingsScreenState extends State<EnhancedSettingsScreen> {
             subtitle: 'تحديد المدينة يدوياً',
             icon: Icons.location_city_rounded,
             isDark: isDark,
-            onTap: () => _showCitySelector(isDark),
+            onTap: _showCitySelector,
           ),
         ],
       ],
     );
   }
 
-  void _showCitySelector(bool isDark) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-      ),
-      builder: (context) => Container(
-        padding: EdgeInsets.all(16.w),
+  Future<void> _showCitySelector() async {
+    final city = await showAppSheet<PopularCity>(
+      context,
+      (sheetContext) => FractionallySizedBox(
+        heightFactor: .74,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'اختر المدينة',
-              style: AppTypography.h6Arabic.copyWith(
-                color: isDark
-                    ? AppColors.textOnSurfaceDark
-                    : AppColors.textPrimary,
-                fontWeight: FontWeight.bold,
-              ),
+            AppSheetHeading(
+              title: appText(context, 'اختر المدينة', 'Choose a city'),
             ),
-            SizedBox(height: 16.h),
             Expanded(
               child: ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 itemCount: popularCities.length,
                 itemBuilder: (context, index) {
                   final city = popularCities[index];
                   return ListTile(
-                    leading: Icon(
-                      Icons.location_city_rounded,
-                      color: AppColors.primaryGreen,
-                    ),
+                    leading: const Icon(Icons.place_outlined),
                     title: Text(city.nameArabic),
                     subtitle: Text(city.nameEnglish),
-                    onTap: () async {
-                      await _prayerService.setManualLocation(
-                        city: city.nameArabic,
-                        country: city.country,
-                        latitude: city.latitude,
-                        longitude: city.longitude,
-                      );
-                      Navigator.pop(context);
-                      setState(() {});
-                    },
+                    onTap: () => Navigator.pop(sheetContext, city),
                   );
                 },
               ),
@@ -544,6 +523,14 @@ class _EnhancedSettingsScreenState extends State<EnhancedSettingsScreen> {
         ),
       ),
     );
+    if (!mounted || city == null) return;
+    await _prayerService.setManualLocation(
+      city: city.nameArabic,
+      country: city.country,
+      latitude: city.latitude,
+      longitude: city.longitude,
+    );
+    if (mounted) setState(() {});
   }
 
   Widget _buildPrayerNotificationToggles(bool isDark) {

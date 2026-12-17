@@ -6,6 +6,7 @@ import '../../../../core/theme/app_dimensions.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/cubit/theme/theme_cubit.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/tamanina_ui.dart';
 
 /// Settings Tab Screen Content
 /// Theme-aware: responds to dark/light mode changes
@@ -450,46 +451,33 @@ class _SettingsTabScreenState extends State<SettingsTabScreen> {
     );
   }
 
-  void _showLanguageSelector() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          'اختر اللغة',
-          style: AppTypography.h6Arabic.copyWith(fontWeight: FontWeight.bold),
-        ),
-        content: Column(
+  Future<void> _showLanguageSelector() async {
+    final selected = await showAppSheet<String>(
+      context,
+      (sheetContext) => SafeArea(
+        top: false,
+        child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildLanguageOption('العربية'),
-            _buildLanguageOption('English'),
-            _buildLanguageOption('Français'),
+            AppSheetHeading(
+              title: appText(context, 'اختر اللغة', 'Choose a language'),
+            ),
+            for (final language in const ['العربية', 'English', 'Français'])
+              ListTile(
+                title: Text(language),
+                selected: _selectedLanguage == language,
+                trailing: _selectedLanguage == language
+                    ? const Icon(Icons.check_rounded)
+                    : null,
+                onTap: () => Navigator.pop(sheetContext, language),
+              ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('إلغاء'),
-          ),
-        ],
       ),
     );
-  }
-
-  Widget _buildLanguageOption(String language) {
-    final isSelected = _selectedLanguage == language;
-
-    return ListTile(
-      title: Text(language),
-      trailing: isSelected
-          ? Icon(Icons.check_circle_rounded, color: AppColors.primaryGreen)
-          : null,
-      onTap: () {
-        setState(() {
-          _selectedLanguage = language;
-        });
-        Navigator.of(context).pop();
-      },
-    );
+    if (mounted && selected != null) {
+      setState(() => _selectedLanguage = selected);
+    }
   }
 }

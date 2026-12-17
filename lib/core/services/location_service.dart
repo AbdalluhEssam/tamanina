@@ -160,7 +160,9 @@ class LocationService {
       if (!forceRefresh) {
         final cached = await _getCachedLocation();
         if (cached != null) {
-          return cached;
+          return cached.cityName == null
+              ? await _nameCachedLocation(cached)
+              : cached;
         }
       }
 
@@ -204,32 +206,10 @@ class LocationService {
         timeLimit: const Duration(seconds: 15),
       );
 
-      // Get the place name with geocoding, in the app's language
-      String? cityName;
-      String? countryName;
-      try {
-        final arabic = (_prefs?.getString('locale') ?? 'ar').startsWith('ar');
-        await setLocaleIdentifier(arabic ? 'ar_EG' : 'en_US');
-        final placemarks = await placemarkFromCoordinates(
-          position.latitude,
-          position.longitude,
-        ).timeout(const Duration(seconds: 4));
-        if (placemarks.isNotEmpty) {
-          final placemark = placemarks.first;
-          cityName = _placeName(placemark);
-          countryName = placemark.isoCountryCode ?? placemark.country;
-          await _prefs?.setString(
-            _keyLastPlacemark,
-            'locality=${placemark.locality} | subLocality=${placemark.subLocality} | '
-            'subAdmin=${placemark.subAdministrativeArea} | admin=${placemark.administrativeArea} | '
-            'country=${placemark.isoCountryCode} | chosen=$cityName',
-          );
-        }
-      } catch (e) {
-        if (kDebugMode) {
-          print('⚠️ Geocoding error: $e');
-        }
-      }
+      var (cityName, countryName) = await _lookUpPlace(
+        position.latitude,
+        position.longitude,
+      );
       if (cityName == null) {
         // No address lookup (offline). If the phone has barely moved, keep the
         // last good name instead of a nearby big-city label.
@@ -285,6 +265,12 @@ class LocationService {
         countryName: countryName,
       );
     } on TimeoutException {
+      // No new fix (indoors). At least name the last known position.
+      final last = getLastKnownLocation();
+      if (!forceRefresh && last != null && last.cityName == null) {
+        final named = await _nameCachedLocation(last);
+        if (named.cityName != null) return named;
+      }
       return LocationResult.failure(
         errorMessage: 'انتهت مهلة الحصول على الموقع. يرجى المحاولة مرة أخرى.',
         errorType: LocationErrorType.timeout,
@@ -298,6 +284,57 @@ class LocationService {
         errorType: LocationErrorType.unknown,
       );
     }
+  }
+
+  /// The place name from the platform's address lookup, in the app's language.
+  /// Empty when there is no connection.
+  Future<(String?, String?)> _lookUpPlace(
+    double latitude,
+    double longitude,
+  ) async {
+    try {
+      final arabic = (_prefs?.getString('locale') ?? 'ar').startsWith('ar');
+      await setLocaleIdentifier(arabic ? 'ar_EG' : 'en_US');
+      final placemarks = await placemarkFromCoordinates(
+        latitude,
+        longitude,
+      ).timeout(const Duration(seconds: 4));
+      if (placemarks.isEmpty) return (null, null);
+      final placemark = placemarks.first;
+      final cityName = _placeName(placemark);
+      await _prefs?.setString(
+        _keyLastPlacemark,
+        'locality=${placemark.locality} | subLocality=${placemark.subLocality} | '
+        'subAdmin=${placemark.subAdministrativeArea} | admin=${placemark.administrativeArea} | '
+        'country=${placemark.isoCountryCode} | chosen=$cityName',
+      );
+      return (cityName, placemark.isoCountryCode ?? placemark.country);
+    } catch (e) {
+      if (kDebugMode) {
+        print('⚠️ Geocoding error: $e');
+      }
+      return (null, null);
+    }
+  }
+
+  /// A position found while offline has no city. The name is added later
+  /// without waiting for a new GPS fix.
+  Future<LocationResult> _nameCachedLocation(LocationResult cached) async {
+    final (cityName, countryName) = await _lookUpPlace(
+      cached.latitude!,
+      cached.longitude!,
+    );
+    if (cityName == null) return cached;
+    await _prefs?.setString(_keyCachedCity, cityName);
+    if (countryName != null) {
+      await _prefs?.setString(_keyCachedCountry, countryName);
+    }
+    return LocationResult.success(
+      latitude: cached.latitude!,
+      longitude: cached.longitude!,
+      cityName: cityName,
+      countryName: countryName ?? cached.countryName,
+    );
   }
 
   /// Cache location data

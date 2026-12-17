@@ -45,6 +45,29 @@ class PrivacyPolicyScreen extends StatelessWidget {
           'needed to handle these requests.',
     ),
     (
+      'اختبار الحفظ والميكروفون',
+      'Recitation test and microphone',
+      'عند استخدام اختبار الحفظ وبموافقتك يستمع التطبيق إلى تلاوتك عبر '
+          'الميكروفون أثناء الاختبار فقط. يتولى تحويل الصوت إلى نص خدمة '
+          'التعرّف على الكلام في نظام جهازك (Google على أندرويد وApple على '
+          'آيفون)، وقد يُرسَل الصوت إليها عبر الإنترنت وفق شروطها وسياسة '
+          'خصوصيتها. لا يسجّل طمأنينة صوتك ولا يحفظه ولا يرسله إلى خادم '
+          'خاص به؛ يُحفظ على جهازك فقط عدد الكلمات الصحيحة ونتيجة كل صفحة. '
+          'عند عرض النطق الصحيح لكلمة قد يتصل التطبيق بـ audio.qurancdn.com '
+          'لتنزيل تسجيلها القصير. يمكنك سحب إذن الميكروفون من إعدادات الجهاز '
+          'في أي وقت.',
+      'When you use the recitation test, and with your permission, the app '
+          'listens to your recitation through the microphone only while you are '
+          'being tested. Your device’s speech recognition service (Google on '
+          'Android, Apple on iPhone) turns the voice into text, and may send '
+          'the audio over the internet under its own terms and privacy policy. '
+          'Tamanina does not record, keep or upload your voice; only the number '
+          'of correct words and the score of each page stay on your device. '
+          'Hearing the correct reading of a word may contact audio.qurancdn.com '
+          'to download its short recording. You can withdraw the microphone '
+          'permission in your device settings at any time.',
+    ),
+    (
       'المساعد',
       'Assistant',
       'يعمل بحث القرآن ومحتوى المساعدة على جهازك. بعد تنزيل نموذج المساعد '

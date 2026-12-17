@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../../../core/services/app_audio_player.dart';
 import '../../../../core/audio/audio_catalog.dart';
 import '../../../../core/audio/audio_library.dart';
 import '../../../../core/audio/pack_downloader.dart';
@@ -117,7 +118,7 @@ class _AudioLibraryScreenState extends State<AudioLibraryScreen> {
   }
 
   Future<void> _preview(AdhanVoice voice, AudioLibrary library) async {
-    final player = _player ??= AudioPlayer();
+    final player = _player ??= AppAudioPlayer();
     if (_previewing == voice.id) {
       setState(() => _previewing = null);
       await player.stop();

@@ -222,52 +222,32 @@ class _TasbeehTabScreenState extends State<TasbeehTabScreen> {
 
   Future<void> _showRoundComplete({int? rounds}) async {
     final done = rounds ?? _cycles;
-    await showAdaptiveDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog.adaptive(
-        title: Text(appText(context, 'أكملت دورة تسبيح', 'Round completed')),
-        content: Text(
-          appText(
-            context,
-            'الدورات المكتملة: $done',
-            'Completed rounds: $done',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              appText(context, 'متابعة التسبيح', 'Continue counting'),
-            ),
-          ),
-        ],
+    await showAppPrompt(
+      context,
+      icon: Icons.check_circle_outline_rounded,
+      title: appText(context, 'أكملت دورة تسبيح', 'Round completed'),
+      body: appText(
+        context,
+        'أكملت $done من دورات التسبيح.',
+        'Rounds completed: $done.',
       ),
+      action: appText(context, 'متابعة التسبيح', 'Continue counting'),
     );
   }
 
   Future<void> _reset() async {
-    final confirmed = await showAdaptiveDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog.adaptive(
-        title: Text(appText(context, 'تصفير السبحة؟', 'Reset counter?')),
-        content: Text(
-          appText(
-            context,
-            'سيبدأ العد من أول دورة.',
-            'The counter will return to the first round.',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(appText(context, 'إلغاء', 'Cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(appText(context, 'تصفير', 'Reset')),
-          ),
-        ],
+    final confirmed = await showAppPrompt(
+      context,
+      icon: Icons.restart_alt_rounded,
+      title: appText(context, 'تصفير السبحة؟', 'Reset counter?'),
+      body: appText(
+        context,
+        'سيبدأ العد من أول دورة.',
+        'The counter will return to the first round.',
       ),
+      action: appText(context, 'تصفير', 'Reset'),
+      cancel: appText(context, 'إلغاء', 'Cancel'),
+      destructive: true,
     );
     if (confirmed != true || !mounted) return;
     setState(() {

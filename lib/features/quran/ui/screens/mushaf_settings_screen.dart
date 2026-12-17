@@ -112,6 +112,21 @@ class _MushafSettingsScreenState extends State<MushafSettingsScreen> {
           ),
         ),
         const SizedBox(height: 14),
+        // The reciter applies to both page layouts.
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.record_voice_over_outlined),
+            title: Text(appText(context, 'القارئ', 'Reciter')),
+            trailing: Icon(appChevron(context)),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    const AudioLibraryScreen(kind: AudioLibraryKind.reciter),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
         if (!settings.printLayout) ...[
           Card(
             child: Padding(
@@ -150,18 +165,6 @@ class _MushafSettingsScreenState extends State<MushafSettingsScreen> {
                       _change(settings.copyWith(fontFamily: value));
                       MushafSettings.setFontFamily(value);
                     },
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.record_voice_over_outlined),
-                    title: Text(appText(context, 'القارئ', 'Reciter')),
-                    trailing: Icon(appChevron(context)),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const AudioLibraryScreen(
-                          kind: AudioLibraryKind.reciter,
-                        ),
-                      ),
-                    ),
                   ),
                   ListTile(
                     title: Text(appText(context, 'حجم الخط', 'Text size')),

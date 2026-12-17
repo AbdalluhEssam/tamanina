@@ -60,6 +60,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         Icons.check_circle_outline,
         appText(context, 'صلوات سجّلتها', 'Prayers marked complete'),
       ),
+      (
+        WorshipActivity.hifz,
+        Icons.mic_none_rounded,
+        appText(context, 'جلسات تسميع', 'Recitation sessions'),
+      ),
     ];
     final counts = [
       for (final (activity, _, _) in metrics)

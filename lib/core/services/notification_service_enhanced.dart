@@ -325,6 +325,8 @@ class NotificationServiceEnhanced {
               'at': alert.at.millisecondsSinceEpoch,
               'title': alert.title,
               'stopLabel': arabic ? 'إيقاف الأذان' : 'Stop adhan',
+              'pauseLabel': arabic ? 'إيقاف مؤقت' : 'Pause',
+              'resumeLabel': arabic ? 'متابعة' : 'Resume',
               'volume': volume,
               'vibrate': alert.vibrate,
               'route': alert.route,

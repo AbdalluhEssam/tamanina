@@ -404,13 +404,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 Future<void> choosePrayerCity(BuildContext context) async {
   final settings = context.read<SettingsCubit>();
   final current = settings.currentSettings.locationSettings;
-  final city = await showModalBottomSheet<PopularCity>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    constraints: const BoxConstraints(maxWidth: 560),
-    builder: (_) => _PrayerCityPicker(
+  final city = await showAppSheet<PopularCity>(
+    context,
+    (_) => _PrayerCityPicker(
       selected: current.useAutoLocation ? null : current.cityName,
     ),
   );
@@ -459,32 +455,25 @@ class _PrayerCityPickerState extends State<_PrayerCityPicker> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              AppSheetHeading(
+                title: appText(
+                  context,
+                  'اختر مدينة الصلاة',
+                  'Choose your prayer city',
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      appText(
-                        context,
-                        'اختر مدينة الصلاة',
-                        'Choose your prayer city',
-                      ),
-                      style: Theme.of(context).textTheme.titleLarge,
+                child: TextField(
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: InputDecoration(
+                    labelText: appText(
+                      context,
+                      'ابحث باسم المدينة',
+                      'Search for a city',
                     ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      onChanged: (value) => setState(() => _query = value),
-                      decoration: InputDecoration(
-                        labelText: appText(
-                          context,
-                          'ابحث باسم المدينة',
-                          'Search for a city',
-                        ),
-                        prefixIcon: const Icon(Icons.search),
-                      ),
-                    ),
-                  ],
+                    prefixIcon: const Icon(Icons.search),
+                  ),
                 ),
               ),
               Expanded(

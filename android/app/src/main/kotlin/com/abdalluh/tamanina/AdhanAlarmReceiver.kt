@@ -22,8 +22,14 @@ internal data class AdhanAlarm(
     val vibrate: Boolean,
     val route: String = "/prayer-times",
     val soundPath: String? = null,
+    val pauseLabel: String? = null,
+    val resumeLabel: String? = null,
 ) {
-    fun encode() = JSONObject().apply { soundPath?.let { put("soundPath", it) } }.put("id", id).put("at", at).put("title", title)
+    fun encode() = JSONObject().apply {
+        soundPath?.let { put("soundPath", it) }
+        pauseLabel?.let { put("pauseLabel", it) }
+        resumeLabel?.let { put("resumeLabel", it) }
+    }.put("id", id).put("at", at).put("title", title)
         .put("stopLabel", stopLabel).put("volume", volume.toDouble()).put("vibrate", vibrate)
         .put("route", route)
 
@@ -33,6 +39,8 @@ internal data class AdhanAlarm(
             json.getString("stopLabel"), json.getDouble("volume").toFloat().coerceIn(0f, 1f),
             json.getBoolean("vibrate"), json.optString("route", "/prayer-times"),
             json.optString("soundPath", "").ifEmpty { null },
+            json.optString("pauseLabel", "").ifEmpty { null },
+            json.optString("resumeLabel", "").ifEmpty { null },
         )
     }
 }
@@ -90,9 +98,11 @@ internal object AdhanAlarms {
         val next = parse(payload).filter { it.at > System.currentTimeMillis() }
         val active = next.filter { event -> previous[event.id] == event || schedule(context, event) }
         val ids = active.map { it.id }.toSet()
-        previous.keys.filterNot(ids::contains).forEach { cancel(context, it) }
-        check(save(context, active)) { "Could not persist adhan alarms" }
-        if (active.isEmpty()) context.stopService(Intent(context, AdhanPlaybackService::class.java))
+        // A refresh of the prayer plan must not cancel a test the user just started.
+        val test = previous[TEST_ID]?.takeIf { it.at > System.currentTimeMillis() }
+        previous.keys.filterNot { it in ids || it == test?.id }.forEach { cancel(context, it) }
+        check(save(context, active + listOfNotNull(test))) { "Could not persist adhan alarms" }
+        if (active.isEmpty() && test == null) context.stopService(Intent(context, AdhanPlaybackService::class.java))
         return active.map { it.id }
     }
 
@@ -139,11 +149,20 @@ internal object AdhanAlarms {
     const val TEST_ID = 999001
 
     /** Schedules an adhan about ten seconds from now to check the whole chain. */
-    fun scheduleTest(context: Context, title: String, stopLabel: String, volume: Double): Boolean {
+    fun scheduleTest(
+        context: Context,
+        title: String,
+        stopLabel: String,
+        volume: Double,
+        pauseLabel: String? = null,
+        resumeLabel: String? = null,
+    ): Boolean {
         val event = AdhanAlarm(
             TEST_ID, System.currentTimeMillis() + 10_000, title, stopLabel,
             volume.toFloat().coerceIn(0f, 1f), true,
             "/adhan?prayer=Test&arabic=%D8%A7%D8%AE%D8%AA%D8%A8%D8%A7%D8%B1&fajr=false",
+            pauseLabel = pauseLabel,
+            resumeLabel = resumeLabel,
         )
         save(context, saved(context).filterNot { it.id == TEST_ID } + event)
         val ok = schedule(context, event)

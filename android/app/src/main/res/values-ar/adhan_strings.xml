@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="adhan_alert_channel">تشغيل الأذان</string>
+    <string name="adhan_pause">إيقاف مؤقت</string>
+    <string name="adhan_resume">متابعة</string>
 </resources>

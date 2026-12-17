@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
@@ -9,6 +10,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/audio/audio_catalog.dart';
 import '../../../../core/audio/audio_library.dart';
 import '../../../../core/services/adhan_native_bridge.dart';
+import '../../../../core/services/app_audio_player.dart';
 import '../../../../core/services/notification_service_enhanced.dart';
 import '../../../../core/services/reminder_schedule.dart';
 import '../../../../core/services/service_locator.dart';
@@ -37,11 +39,35 @@ class _NotificationSettingsScreenState
   bool _busy = false;
   bool _playing = false;
   bool _fullScreenAllowed = true;
+  double? _alarmVolume;
+
+  /// Whether Android lets the app ring at the exact minute. Null until known.
+  bool? _exactAllowed;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    // Both can change in the system settings or with the volume buttons.
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _refreshFullScreenAccess();
+        _refreshPhoneState();
+      },
+    );
     _refreshFullScreenAccess();
+    _refreshPhoneState();
+  }
+
+  Future<void> _refreshPhoneState() async {
+    if (!_nativeAdhan.supported) return;
+    final status = await _nativeAdhan.status();
+    final diagnostics = await _nativeAdhan.diagnostics();
+    if (!mounted) return;
+    setState(() {
+      _alarmVolume = status.alarmVolume;
+      _exactAllowed = diagnostics?['exactAlarmsAllowed'] as bool?;
+    });
   }
 
   Future<void> _refreshFullScreenAccess() async {
@@ -83,7 +109,17 @@ class _NotificationSettingsScreenState
 
   Future<void> _previewAdhan(double volume) async {
     final voiceId = context.read<SettingsCubit>().currentSettings.adhanVoiceId;
-    final player = _preview ??= AudioPlayer();
+    final player = _preview ??= AppAudioPlayer();
+    // The real adhan plays at the phone's alarm volume, so the preview does too.
+    if (_nativeAdhan.supported) {
+      await player.setAndroidAudioAttributes(
+        const AndroidAudioAttributes(
+          contentType: AndroidAudioContentType.music,
+          usage: AndroidAudioUsage.alarm,
+        ),
+      );
+      if (!mounted) return;
+    }
     if (_playing) {
       setState(() => _playing = false);
       await player.stop();
@@ -132,6 +168,7 @@ class _NotificationSettingsScreenState
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _preview?.dispose();
     super.dispose();
   }
@@ -197,13 +234,26 @@ class _NotificationSettingsScreenState
                               ),
                             ),
                             subtitle: Text(
-                              appText(
-                                context,
-                                'اضبط إذن المنبّه في إعدادات الجهاز.',
-                                'Manage exact alarm access in device settings.',
-                              ),
+                              _exactAllowed == true
+                                  ? appText(
+                                      context,
+                                      'الإذن مفعّل، والتنبيه يصل في موعده.',
+                                      'Allowed. Alerts arrive on time.',
+                                    )
+                                  : appText(
+                                      context,
+                                      'اضبط إذن المنبّه في إعدادات الجهاز.',
+                                      'Manage exact alarm access in device settings.',
+                                    ),
                             ),
-                            trailing: Icon(appChevron(context)),
+                            trailing: _exactAllowed == true
+                                ? Icon(
+                                    Icons.check_circle_rounded,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.secondary,
+                                  )
+                                : Icon(appChevron(context)),
                             onTap: () async {
                               try {
                                 final granted = await _notifications
@@ -265,7 +315,13 @@ class _NotificationSettingsScreenState
                             ),
                           ),
                           subtitle: Text(
-                            Platform.isAndroid
+                            Platform.isAndroid && _exactAllowed == true
+                                ? appText(
+                                    context,
+                                    'يعمل الأذان كاملًا حتى والتطبيق مغلق.',
+                                    'The full adhan plays even when the app is closed.',
+                                  )
+                                : Platform.isAndroid
                                 ? appText(
                                     context,
                                     'فعّل دقة التنبيه لتشغيل الأذان الكامل في الخلفية.',
@@ -352,7 +408,9 @@ class _NotificationSettingsScreenState
                             ),
                           if (_nativeAdhan.supported)
                             ListTile(
-                              leading: const Icon(Icons.health_and_safety_outlined),
+                              leading: const Icon(
+                                Icons.health_and_safety_outlined,
+                              ),
                               title: Text(
                                 appText(
                                   context,
@@ -370,7 +428,8 @@ class _NotificationSettingsScreenState
                               trailing: Icon(appChevron(context)),
                               onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute<void>(
-                                  builder: (_) => const AdhanDiagnosticsScreen(),
+                                  builder: (_) =>
+                                      const AdhanDiagnosticsScreen(),
                                 ),
                               ),
                             ),
@@ -431,8 +490,8 @@ class _NotificationSettingsScreenState
                               title: Text(
                                 appText(
                                   context,
-                                  'مستوى صوت المعاينة',
-                                  'Preview volume',
+                                  'مستوى صوت الأذان',
+                                  'Adhan volume',
                                 ),
                               ),
                               subtitle: Slider(
@@ -441,6 +500,52 @@ class _NotificationSettingsScreenState
                                   cubit.updateAdhanVolume(value);
                                   _preview?.setVolume(value);
                                 },
+                              ),
+                            ),
+                          if (_alarmVolume case final alarm?
+                              when adhan == AdhanSound.local)
+                            ListTile(
+                              title: Text(
+                                appText(
+                                  context,
+                                  'صوت المنبّه في الهاتف',
+                                  'Phone alarm volume',
+                                ),
+                              ),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    alarm < AdhanNativeBridge.lowAlarmVolume
+                                        ? appText(
+                                            context,
+                                            'منخفض، وقد لا تسمع الأذان. يسري على كل منبّهات الهاتف.',
+                                            'Low, so you may miss the adhan. Applies to all phone alarms.',
+                                          )
+                                        : appText(
+                                            context,
+                                            'الأذان يعمل عليه حتى والهاتف صامت. يسري على كل منبّهات الهاتف.',
+                                            'The adhan uses it even on silent. Applies to all phone alarms.',
+                                          ),
+                                    style:
+                                        alarm < AdhanNativeBridge.lowAlarmVolume
+                                        ? TextStyle(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.error,
+                                          )
+                                        : null,
+                                  ),
+                                  Slider(
+                                    value: alarm.clamp(0, 1),
+                                    onChanged: (value) =>
+                                        setState(() => _alarmVolume = value),
+                                    onChangeEnd: (value) async {
+                                      await _nativeAdhan.setAlarmVolume(value);
+                                      await _refreshPhoneState();
+                                    },
+                                  ),
+                                ],
                               ),
                             ),
                         ],

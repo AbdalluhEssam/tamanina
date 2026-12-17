@@ -31,9 +31,11 @@ void main() {
 
       // Print each character to debug
       print('📝 First 50 characters:');
-      for (int i = 0;
-          i < (finalResponse.length > 50 ? 50 : finalResponse.length);
-          i++) {
+      for (
+        int i = 0;
+        i < (finalResponse.length > 50 ? 50 : finalResponse.length);
+        i++
+      ) {
         print('  [$i]: "${finalResponse[i]}" (${finalResponse.codeUnitAt(i)})');
       }
     });

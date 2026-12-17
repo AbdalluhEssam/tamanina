@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimensions.dart';
+import '../../../../core/widgets/tamanina_ui.dart';
 import '../../data/model/chat_message.dart';
 import 'typing_animation_widget.dart';
 
@@ -748,98 +749,30 @@ class ChatMessageBubble extends StatelessWidget {
     }
   }
 
-  /// Show message options on long press
-  void _showMessageOptions(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          borderRadius: BorderRadius.vertical(top: AppRadius.lg.topLeft),
-        ),
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppSpacing.verticalSpaceSM,
-              Container(
-                width: 40.w,
-                height: 4.h,
-                decoration: BoxDecoration(
-                  color: AppColors.divider,
-                  borderRadius: AppRadius.xs,
-                ),
-              ),
-              AppSpacing.verticalSpaceLG,
-              ListTile(
-                leading: Container(
-                  padding: EdgeInsets.all(8.w),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryGreen.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Icon(
-                    Icons.copy_rounded,
-                    color: AppColors.primaryGreen,
-                    size: 20.w,
-                  ),
-                ),
-                title: Text(
-                  'نسخ النص',
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.1,
-                  ),
-                ),
-                subtitle: Text(
-                  'انسخ محتوى الرسالة',
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    color: AppColors.textSecondary,
-                    fontSize: 12.sp,
-                  ),
-                ),
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: message.content));
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Row(
-                        children: [
-                          Icon(
-                            Icons.check_circle_rounded,
-                            color: Colors.white,
-                            size: 20.w,
-                          ),
-                          SizedBox(width: 8.w),
-                          Text(
-                            'تم نسخ النص بنجاح',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                      backgroundColor: AppColors.success,
-                      behavior: SnackBarBehavior.floating,
-                      margin: EdgeInsets.all(16.w),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      duration: const Duration(seconds: 2),
-                    ),
-                  );
-                },
-              ),
-              AppSpacing.verticalSpaceSM,
-            ],
+  Future<void> _showMessageOptions(BuildContext context) async {
+    final copy = await showAppSheet<bool>(
+      context,
+      (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSheetHeading(
+            title: appText(context, 'أدوات الرسالة', 'Message options'),
           ),
-        ),
+          ListTile(
+            leading: const Icon(Icons.copy_rounded),
+            title: Text(appText(context, 'نسخ النص', 'Copy text')),
+            onTap: () => Navigator.pop(sheetContext, true),
+          ),
+          const SizedBox(height: 8),
+        ],
       ),
+    );
+    if (copy != true || !context.mounted) return;
+    await Clipboard.setData(ClipboardData(text: message.content));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(appText(context, 'تم نسخ النص', 'Text copied'))),
     );
   }
 }

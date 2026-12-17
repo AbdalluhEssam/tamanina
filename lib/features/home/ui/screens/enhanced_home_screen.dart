@@ -10,6 +10,7 @@ import '../../../../core/services/service_locator.dart';
 import '../../../../core/settings/settings_cubit.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../../../prayer_times/ui/screens/prayer_times_screen.dart';
+import '../../../ramadan/ramadan_screen.dart';
 import '../../../statistics/data/worship_activity.dart';
 import '../widgets/home_daily_inspiration.dart';
 import '../widgets/home_hero_card.dart';
@@ -17,6 +18,7 @@ import '../widgets/home_prayer_timeline.dart';
 import '../widgets/home_quick_actions.dart';
 import '../widgets/home_worship_tracker.dart';
 import '../widgets/worship_hub.dart';
+import '../widgets/home_visuals.dart';
 
 class EnhancedHomeScreen extends StatefulWidget {
   const EnhancedHomeScreen({super.key, this.openTasbeeh});
@@ -112,6 +114,8 @@ class _EnhancedHomeScreenState extends State<EnhancedHomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                _HifzEntry(today: today),
+                const SizedBox(height: 12),
                 HomeWorshipTracker(
                   today: today,
                   onOpenPrayerTimes: _openPrayerTimes,
@@ -133,6 +137,8 @@ class _EnhancedHomeScreenState extends State<EnhancedHomeScreen> {
                   onChooseCity: _changeCity,
                 ),
                 const SizedBox(height: 14),
+                _RamadanEntry(period: RamadanPeriod(today)),
+                const SizedBox(height: 14),
                 const HomeQuickActions(),
                 const HomeDailyInspiration(),
               ],
@@ -153,6 +159,136 @@ class _EnhancedHomeScreenState extends State<EnhancedHomeScreen> {
               builder: (context, _, _) => _buildContent(),
             )
           : _buildContent(),
+    );
+  }
+}
+
+class _HifzEntry extends StatelessWidget {
+  const _HifzEntry({required this.today});
+
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HomePalette.of(context);
+    final type = Theme.of(context).textTheme;
+    final streak = WorshipLog.currentStreak(
+      date: today,
+      activity: WorshipActivity.hifz,
+    );
+    final days = MaterialLocalizations.of(context).formatDecimal(streak);
+    return HomePanel(
+      background: colors.raised,
+      onTap: () => Navigator.pushNamed(context, AppRoutes.hifz),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 16, 12),
+        child: Row(
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: HomePalette.deepGreen,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: const SizedBox.square(
+                dimension: 49,
+                child: Icon(
+                  Icons.mic_none_rounded,
+                  color: HomePalette.gold,
+                  size: 26,
+                ),
+              ),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    appText(context, 'اختبر حفظك', 'Test your memorization'),
+                    style: type.titleMedium?.copyWith(color: colors.ink),
+                  ),
+                  Text(
+                    streak > 0
+                        ? appText(
+                            context,
+                            'أيام التسميع المتتالية: $days',
+                            'Recitation streak: $days days',
+                          )
+                        : appText(
+                            context,
+                            'سمّع صفحة من حفظك',
+                            'Recite a page from memory',
+                          ),
+                    style: type.bodySmall?.copyWith(color: colors.muted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(appChevron(context), color: colors.accent, size: 19),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RamadanEntry extends StatelessWidget {
+  const _RamadanEntry({required this.period});
+
+  final RamadanPeriod period;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = Theme.of(context).textTheme;
+    return HomePanel(
+      background: HomePalette.deepGreen,
+      artwork: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(end: 31),
+          child: Icon(
+            Icons.nights_stay_outlined,
+            color: HomePalette.gold.withValues(alpha: .12),
+            size: 86,
+          ),
+        ),
+      ),
+      onTap: () => Navigator.pushNamed(context, AppRoutes.ramadan),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    appText(context, 'رفيق رمضان', 'Ramadan companion'),
+                    style: type.titleLarge?.copyWith(color: HomePalette.ivory),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    period.isRamadan
+                        ? appText(
+                            context,
+                            'وردك وأذكارك وتسميعك اليوم',
+                            'Your Quran, adhkar and recitation today',
+                          )
+                        : appText(
+                            context,
+                            'ابدأ وردك واستعدّ للشهر',
+                            'Build your routine before Ramadan',
+                          ),
+                    style: type.bodySmall?.copyWith(color: HomePalette.mist),
+                  ),
+                ],
+              ),
+            ),
+            Icon(appChevron(context), size: 19, color: HomePalette.gold),
+          ],
+        ),
+      ),
     );
   }
 }

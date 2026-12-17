@@ -92,6 +92,34 @@ class _QuranTabScreenState extends State<QuranTabScreen> {
                           Navigator.pushNamed(context, AppRoutes.mushafReader),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Card(
+                    child: ListTile(
+                      leading: Icon(
+                        platformIcon(
+                          context,
+                          Icons.mic_none_rounded,
+                          CupertinoIcons.mic,
+                        ),
+                      ),
+                      title: Text(
+                        appText(
+                          context,
+                          'اختبر حفظك',
+                          'Test your memorisation',
+                        ),
+                      ),
+                      subtitle: Text(
+                        appText(
+                          context,
+                          'سمّع الصفحة من حفظك وتظهر الكلمات وأنت تقرأ',
+                          'Recite a page from memory and watch the words appear',
+                        ),
+                      ),
+                      trailing: Icon(appChevron(context)),
+                      onTap: () => Navigator.pushNamed(context, AppRoutes.hifz),
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,

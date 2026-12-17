@@ -31,7 +31,9 @@
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Tamanina uses your location to calculate local prayer times and Qibla direction. You can also choose your city manually.</string>
 		<key>NSMicrophoneUsageDescription</key>
-		<string>Tamanina uses the system audio session for Quran recitation playback and adhan audio alerts, and does not record audio from your microphone.</string>
+		<string>Tamanina listens through the microphone only while you use the recitation test, to follow the words you recite from memory. It does not record or keep your voice.</string>
+		<key>NSSpeechRecognitionUsageDescription</key>
+		<string>Speech recognition turns your recitation into text during the recitation test so Tamanina can show the words you said correctly and mark the ones you missed. Audio may be sent to Apple to be recognised.</string>
 		<key>UIApplicationSceneManifest</key>
 		<dict>
 			<key>UIApplicationSupportsMultipleScenes</key>

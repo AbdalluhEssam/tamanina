@@ -24,8 +24,9 @@ void main() {
   });
 
   group('Basic Widget Tests', () {
-    testWidgets('PrayerTimeCard should render prayer name',
-        (WidgetTester tester) async {
+    testWidgets('PrayerTimeCard should render prayer name', (
+      WidgetTester tester,
+    ) async {
       final prayerData = PrayerTimeData(
         name: 'fajr',
         nameArabic: 'الفجر',
@@ -60,11 +61,7 @@ void main() {
           minTextAdapt: true,
           builder: (context, child) {
             return MaterialApp(
-              home: Scaffold(
-                body: Center(
-                  child: Text('تطبيق طمأنينة'),
-                ),
-              ),
+              home: Scaffold(body: Center(child: Text('تطبيق طمأنينة'))),
             );
           },
         ),
@@ -74,72 +71,78 @@ void main() {
       expect(find.byType(Scaffold), findsOneWidget);
     });
 
-    testWidgets('appChevron points forward correctly in RTL and LTR on Android and iOS',
-        (WidgetTester tester) async {
-      Future<({IconData? icon, bool mirrored})> pumpChevron({
-        required TargetPlatform platform,
-        required TextDirection direction,
-        bool backwards = false,
-      }) async {
-        late IconData resolved;
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: ThemeData(platform: platform),
-            home: Directionality(
-              textDirection: direction,
-              child: Builder(
-                builder: (context) {
-                  resolved = appChevron(context, backwards: backwards);
-                  return Icon(resolved);
-                },
+    testWidgets(
+      'appChevron points forward correctly in RTL and LTR on Android and iOS',
+      (WidgetTester tester) async {
+        Future<({IconData? icon, bool mirrored})> pumpChevron({
+          required TargetPlatform platform,
+          required TextDirection direction,
+          bool backwards = false,
+        }) async {
+          late IconData resolved;
+          await tester.pumpWidget(
+            MaterialApp(
+              themeAnimationDuration: Duration.zero,
+              theme: ThemeData(platform: platform),
+              home: Directionality(
+                textDirection: direction,
+                child: Builder(
+                  builder: (context) {
+                    resolved = appChevron(context, backwards: backwards);
+                    return Icon(resolved);
+                  },
+                ),
               ),
             ),
-          ),
+          );
+          final hasTransform = find
+              .descendant(
+                of: find.byType(Icon),
+                matching: find.byType(Transform),
+              )
+              .evaluate()
+              .isNotEmpty;
+          return (icon: resolved, mirrored: hasTransform);
+        }
+
+        // Android uses Material chevrons (matchTextDirection: true) and lets Icon mirror in RTL.
+        final androidRtl = await pumpChevron(
+          platform: TargetPlatform.android,
+          direction: TextDirection.rtl,
         );
-        final hasTransform = find
-            .descendant(of: find.byType(Icon), matching: find.byType(Transform))
-            .evaluate()
-            .isNotEmpty;
-        return (icon: resolved, mirrored: hasTransform);
-      }
+        expect(androidRtl.icon, Icons.chevron_right_rounded);
+        expect(androidRtl.mirrored, isTrue);
 
-      // Android uses Material chevrons (matchTextDirection: true) and lets Icon mirror in RTL.
-      final androidRtl = await pumpChevron(
-        platform: TargetPlatform.android,
-        direction: TextDirection.rtl,
-      );
-      expect(androidRtl.icon, Icons.chevron_right_rounded);
-      expect(androidRtl.mirrored, isTrue);
+        final androidLtr = await pumpChevron(
+          platform: TargetPlatform.android,
+          direction: TextDirection.ltr,
+        );
+        expect(androidLtr.icon, Icons.chevron_right_rounded);
+        expect(androidLtr.mirrored, isFalse);
 
-      final androidLtr = await pumpChevron(
-        platform: TargetPlatform.android,
-        direction: TextDirection.ltr,
-      );
-      expect(androidLtr.icon, Icons.chevron_right_rounded);
-      expect(androidLtr.mirrored, isFalse);
+        final androidRtlBack = await pumpChevron(
+          platform: TargetPlatform.android,
+          direction: TextDirection.rtl,
+          backwards: true,
+        );
+        expect(androidRtlBack.icon, Icons.chevron_left_rounded);
+        expect(androidRtlBack.mirrored, isTrue);
 
-      final androidRtlBack = await pumpChevron(
-        platform: TargetPlatform.android,
-        direction: TextDirection.rtl,
-        backwards: true,
-      );
-      expect(androidRtlBack.icon, Icons.chevron_left_rounded);
-      expect(androidRtlBack.mirrored, isTrue);
+        // iOS uses Cupertino chevrons (matchTextDirection: false) and picks left/right explicitly.
+        final iosRtl = await pumpChevron(
+          platform: TargetPlatform.iOS,
+          direction: TextDirection.rtl,
+        );
+        expect(iosRtl.icon, CupertinoIcons.chevron_left);
+        expect(iosRtl.mirrored, isFalse);
 
-      // iOS uses Cupertino chevrons (matchTextDirection: false) and picks left/right explicitly.
-      final iosRtl = await pumpChevron(
-        platform: TargetPlatform.iOS,
-        direction: TextDirection.rtl,
-      );
-      expect(iosRtl.icon, CupertinoIcons.chevron_left);
-      expect(iosRtl.mirrored, isFalse);
-
-      final iosLtr = await pumpChevron(
-        platform: TargetPlatform.iOS,
-        direction: TextDirection.ltr,
-      );
-      expect(iosLtr.icon, CupertinoIcons.chevron_right);
-      expect(iosLtr.mirrored, isFalse);
-    });
+        final iosLtr = await pumpChevron(
+          platform: TargetPlatform.iOS,
+          direction: TextDirection.ltr,
+        );
+        expect(iosLtr.icon, CupertinoIcons.chevron_right);
+        expect(iosLtr.mirrored, isFalse);
+      },
+    );
   });
 }

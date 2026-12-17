@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:just_audio/just_audio.dart';
 import 'package:quran_sharif/quran_sharif.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +12,7 @@ import '../../../../core/audio/audio_library.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../hifz/ui/screens/hifz_screen.dart';
 import '../../../statistics/data/worship_activity.dart';
 import '../../data/services/mushaf_geometry.dart';
 import '../../data/services/mushaf_library.dart';
@@ -22,6 +24,8 @@ import '../widgets/mushaf_page_typography.dart';
 import '../widgets/printed_mushaf_page.dart';
 import '../widgets/recitation_bar.dart';
 import 'mushaf_settings_screen.dart';
+
+enum _PageTool { hifz, bookmarks, history, theme, settings, audio, download }
 
 class SimpleMushafPageScreen extends StatefulWidget {
   const SimpleMushafPageScreen({
@@ -62,6 +66,7 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
   StreamSubscription<void>? _completionSub;
   bool _continuous = true;
   int _repeat = 1;
+  double _speed = 1;
 
   void _toggleReadingBars() => setState(() => _showBars = !_showBars);
 
@@ -83,6 +88,8 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
     final preferences = await SharedPreferences.getInstance();
     _continuous = preferences.getBool('recitation_continue') ?? true;
     _repeat = (preferences.getInt('recitation_repeat') ?? 1).clamp(1, 3);
+    final speed = preferences.getDouble('recitation_speed') ?? 1;
+    _speed = recitationSpeeds.contains(speed) ? speed : 1;
     _pageCount = MushafLibrary.pages.length;
     final surah = widget.initialSurah;
     _page =
@@ -121,116 +128,239 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
     _pages!.jumpToPage(page.clamp(1, _pageCount) - 1);
   }
 
+  Future<void> _showPageTools(
+    BuildContext context, {
+    required bool appIsDark,
+  }) async {
+    final page = MaterialLocalizations.of(context).formatDecimal(_page);
+    final surah = MushafLibrary.pages[_page]!.first.surah;
+    final action = await showAppSheet<_PageTool>(context, (sheetContext) {
+      void choose(_PageTool tool) => Navigator.pop(sheetContext, tool);
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppSheetHeading(
+              title: appText(context, 'أدوات الصفحة', 'Page tools'),
+              description: appText(
+                context,
+                '${surah.name} • صفحة $page',
+                '${surah.englishName} • Page $page',
+              ),
+              horizontalPadding: 4,
+            ),
+            // The two things people open this sheet for come first.
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: [
+                  Expanded(
+                    child: AppActionTile(
+                      icon: _playing
+                          ? Icons.stop_rounded
+                          : Icons.headphones_rounded,
+                      label: _playing
+                          ? appText(context, 'إيقاف التلاوة', 'Stop recitation')
+                          : appText(
+                              context,
+                              'استمع للتلاوة',
+                              'Play recitation',
+                            ),
+                      onTap: () => choose(_PageTool.audio),
+                    ),
+                  ),
+                  Expanded(
+                    child: AppActionTile(
+                      icon: Icons.mic_none_rounded,
+                      label: appText(
+                        context,
+                        'اختبر حفظ الصفحة',
+                        'Test page recall',
+                      ),
+                      onTap: () => choose(_PageTool.hifz),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            AppActionGroup(
+              children: [
+                AppActionRow(
+                  icon: Icons.bookmark_border_rounded,
+                  label: appText(context, 'العلامات المرجعية', 'Bookmarks'),
+                  onTap: () => choose(_PageTool.bookmarks),
+                ),
+                AppActionRow(
+                  icon: Icons.history_rounded,
+                  label: appText(context, 'سجل القراءة', 'Reading history'),
+                  onTap: () => choose(_PageTool.history),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            AppActionGroup(
+              children: [
+                AppActionRow(
+                  icon: Icons.download_rounded,
+                  label: _downloadClient == null
+                      ? appText(
+                          context,
+                          'حمّل صوت الصفحة',
+                          'Download page audio',
+                        )
+                      : appText(
+                          context,
+                          'جارٍ تحميل الصوت',
+                          'Downloading audio',
+                        ),
+                  opensScreen: false,
+                  onTap: _downloadClient == null
+                      ? () => choose(_PageTool.download)
+                      : null,
+                ),
+                if (!appIsDark)
+                  AppActionRow(
+                    icon: Icons.palette_outlined,
+                    label: switch (_settings.readingTheme) {
+                      'dark' => appText(
+                        context,
+                        'الوضع النهاري',
+                        'Light theme',
+                      ),
+                      'cream' => appText(context, 'الوضع الليلي', 'Dark theme'),
+                      _ => appText(
+                        context,
+                        'الوضع الورقي الدافئ',
+                        'Warm paper theme',
+                      ),
+                    },
+                    opensScreen: false,
+                    onTap: () => choose(_PageTool.theme),
+                  ),
+                AppActionRow(
+                  icon: Icons.tune_rounded,
+                  label: appText(context, 'ضبط القراءة', 'Reading settings'),
+                  onTap: () => choose(_PageTool.settings),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
+    if (!context.mounted || action == null) return;
+    switch (action) {
+      case _PageTool.hifz:
+        await _openHifz();
+      case _PageTool.bookmarks:
+        await _openSaved(context, bookmarks: true);
+      case _PageTool.history:
+        await _openSaved(context, bookmarks: false);
+      case _PageTool.theme:
+        await _cycleTheme();
+      case _PageTool.audio:
+        await _listen();
+      case _PageTool.download:
+        await _downloadAudio();
+      case _PageTool.settings:
+        await Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const MushafSettingsScreen()),
+        );
+        if (!mounted) return;
+        final updated = await MushafSettings.getAllSettings();
+        if (mounted) setState(() => _settings = updated);
+    }
+  }
+
   Future<void> _openSaved(
     BuildContext context, {
     required bool bookmarks,
   }) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      useSafeArea: true,
-      builder: (context) {
-        final future = bookmarks
-            ? ReadingPositionManager.getBookmarks()
-            : ReadingPositionManager.getReadingHistory();
-        return FractionallySizedBox(
-          heightFactor: .72,
-          child: FutureBuilder<List<Object>>(
-            future: future,
-            builder: (context, snapshot) {
-              if (!snapshot.hasData) return const ListSkeleton(rows: 4);
-              final entries = snapshot.data!;
-              return ContentFrame(
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  children: [
+    await showAppSheet<void>(context, (context) {
+      final future = bookmarks
+          ? ReadingPositionManager.getBookmarks()
+          : ReadingPositionManager.getReadingHistory();
+      return FractionallySizedBox(
+        heightFactor: .72,
+        child: FutureBuilder<List<Object>>(
+          future: future,
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) return const ListSkeleton(rows: 4);
+            final entries = snapshot.data!;
+            return ContentFrame(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  AppSheetHeading(
+                    title: bookmarks
+                        ? appText(context, 'العلامات المرجعية', 'Bookmarks')
+                        : appText(context, 'سجل القراءة', 'Reading history'),
+                  ),
+                  if (entries.isEmpty)
                     ListTile(
                       title: Text(
-                        bookmarks
-                            ? appText(context, 'العلامات المرجعية', 'Bookmarks')
-                            : appText(
-                                context,
-                                'سجل القراءة',
-                                'Reading history',
-                              ),
-                      ),
-                    ),
-                    if (entries.isEmpty)
-                      ListTile(
-                        title: Text(
-                          appText(
-                            context,
-                            'لا توجد صفحات محفوظة بعد.',
-                            'No pages saved yet.',
-                          ),
+                        appText(
+                          context,
+                          'لا توجد صفحات محفوظة بعد.',
+                          'No pages saved yet.',
                         ),
                       ),
-                    for (final entry in entries)
-                      ListTile(
-                        title: Text(switch (entry) {
-                          BookmarkModel bookmark => bookmark.title,
-                          ReadingHistoryModel history => appText(
-                            context,
-                            'صفحة ${history.page}',
-                            'Page ${history.page}',
-                          ),
-                          _ => '',
-                        }),
-                        trailing: entry is BookmarkModel
-                            ? IconButton(
-                                tooltip: appText(
-                                  context,
-                                  'حذف العلامة',
-                                  'Remove bookmark',
-                                ),
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: () async {
-                                  await ReadingPositionManager.removeBookmark(
-                                    entry.page,
-                                  );
-                                  if (context.mounted) Navigator.pop(context);
-                                },
-                              )
-                            : null,
-                        onTap: () {
-                          Navigator.pop(context);
-                          _jump(
-                            entry is BookmarkModel
-                                ? entry.page
-                                : (entry as ReadingHistoryModel).page,
-                          );
-                        },
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
-        );
-      },
-    );
+                    ),
+                  for (final entry in entries)
+                    ListTile(
+                      title: Text(switch (entry) {
+                        BookmarkModel bookmark => bookmark.title,
+                        ReadingHistoryModel history => appText(
+                          context,
+                          'صفحة ${history.page}',
+                          'Page ${history.page}',
+                        ),
+                        _ => '',
+                      }),
+                      trailing: entry is BookmarkModel
+                          ? IconButton(
+                              tooltip: appText(
+                                context,
+                                'حذف العلامة',
+                                'Remove bookmark',
+                              ),
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: () async {
+                                await ReadingPositionManager.removeBookmark(
+                                  entry.page,
+                                );
+                                if (context.mounted) Navigator.pop(context);
+                              },
+                            )
+                          : null,
+                      onTap: () {
+                        Navigator.pop(context);
+                        _jump(
+                          entry is BookmarkModel
+                              ? entry.page
+                              : (entry as ReadingHistoryModel).page,
+                        );
+                      },
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+    });
   }
 
   Future<void> _choosePage(BuildContext context) async {
-    var target = _page;
-    final number = await showDialog<int>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(appText(context, 'انتقل إلى صفحة', 'Go to page')),
-        content: TextFormField(
-          initialValue: '$_page',
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(helperText: '1–$_pageCount'),
-          onChanged: (value) => target = int.tryParse(value) ?? _page,
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(context, target),
-            child: Text(appText(context, 'انتقل', 'Go')),
-          ),
-        ],
-      ),
+    final number = await showQuranPageDialog(
+      context,
+      current: _page,
+      pageCount: _pageCount,
     );
     if (number != null && mounted) _jump(number);
   }
@@ -292,11 +422,30 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
     }
   }
 
+  Future<void> _setSpeed(double speed) async {
+    setState(() => _speed = speed);
+    await _recitation?.setSpeed(speed);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setDouble('recitation_speed', speed);
+  }
+
   Future<void> _setContinuous() async {
     final next = !_continuous;
     setState(() => _continuous = next);
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool('recitation_continue', next);
+  }
+
+  /// Recite this page from memory. The recitation stops first, since the
+  /// microphone would hear it.
+  Future<void> _openHifz() async {
+    final page = _page;
+    await _stopRecitation();
+    if (!mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => HifzScreen(initialPage: page)),
+    );
   }
 
   Future<void> _stopRecitation() async {
@@ -362,6 +511,8 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
         items: items,
       );
       if (!mounted || token != _playback) return;
+      await player.setSpeed(_speed);
+      if (!mounted || token != _playback) return;
       _stopTracking();
       _playlistVerses = verses;
       _indexSub = player.currentIndex.listen((index) {
@@ -371,7 +522,9 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
         }
       });
       _completionSub = player.completions.listen((_) {
-        if (mounted && token == _playback) unawaited(_continueToNextPage(token));
+        if (mounted && token == _playback) {
+          unawaited(_continueToNextPage(token));
+        }
       });
       await _recitationState?.cancel();
       if (!mounted || token != _playback) return;
@@ -466,7 +619,17 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
           appIsDark: appTheme.brightness == Brightness.dark,
         ),
       );
-      return Theme(data: readerTheme, child: screen);
+      return Theme(
+        data: readerTheme,
+        // The reading theme can differ from the app's.
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.systemBars(
+            readerTheme.brightness,
+            readerTheme.scaffoldBackgroundColor,
+          ),
+          child: screen,
+        ),
+      );
     },
   );
 
@@ -509,100 +672,11 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
                     onPressed: () =>
                         _openQuickAppearance(context, appIsDark: appIsDark),
                   ),
-                  PopupMenuButton<String>(
-                    onSelected: (action) async {
-                      if (action == 'theme') {
-                        await _cycleTheme();
-                      } else if (action == 'bookmarks') {
-                        await _openSaved(context, bookmarks: true);
-                      } else if (action == 'history') {
-                        await _openSaved(context, bookmarks: false);
-                      } else if (action == 'download') {
-                        await _downloadAudio();
-                      } else if (action == 'audio') {
-                        await _listen();
-                      } else {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) => const MushafSettingsScreen(),
-                          ),
-                        );
-                        if (!mounted) return;
-                        final updated = await MushafSettings.getAllSettings();
-                        if (mounted) setState(() => _settings = updated);
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: 'bookmarks',
-                        child: Text(
-                          appText(context, 'العلامات المرجعية', 'Bookmarks'),
-                        ),
-                      ),
-                      if (!appIsDark)
-                        PopupMenuItem(
-                          value: 'theme',
-                          child: Text(switch (_settings.readingTheme) {
-                            'dark' => appText(
-                              context,
-                              'الوضع النهاري',
-                              'Light theme',
-                            ),
-                            'cream' => appText(
-                              context,
-                              'الوضع الليلي',
-                              'Dark theme',
-                            ),
-                            _ => appText(
-                              context,
-                              'الوضع الورقي الدافئ',
-                              'Warm paper theme',
-                            ),
-                          }),
-                        ),
-                      PopupMenuItem(
-                        value: 'history',
-                        child: Text(
-                          appText(context, 'سجل القراءة', 'Reading history'),
-                        ),
-                      ),
-                      PopupMenuItem(
-                        value: 'settings',
-                        child: Text(
-                          appText(context, 'ضبط القراءة', 'Reading settings'),
-                        ),
-                      ),
-                      PopupMenuItem(
-                        value: 'audio',
-                        child: Text(
-                          _playing
-                              ? appText(
-                                  context,
-                                  'إيقاف التلاوة',
-                                  'Stop recitation',
-                                )
-                              : appText(
-                                  context,
-                                  'استمع للتلاوة',
-                                  'Play recitation',
-                                ),
-                        ),
-                      ),
-                      PopupMenuItem(
-                        value: 'download',
-                        enabled: _downloadClient == null,
-                        child: Text(
-                          _downloadClient == null
-                              ? appText(
-                                  context,
-                                  'حمّل صوت الصفحة',
-                                  'Download page audio',
-                                )
-                              : appText(context, 'جارٍ التحميل', 'Downloading'),
-                        ),
-                      ),
-                    ],
+                  IconButton(
+                    tooltip: appText(context, 'أدوات الصفحة', 'Page tools'),
+                    icon: const Icon(Icons.more_horiz_rounded),
+                    onPressed: () =>
+                        _showPageTools(context, appIsDark: appIsDark),
                   ),
                 ],
               ],
@@ -692,16 +766,14 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
     if (player == null || entry == null) return const SizedBox.shrink();
     return RecitationBar(
       player: player,
-      surahName: appText(
-        context,
-        entry.surah.name,
-        entry.surah.englishName,
-      ),
+      surahName: appText(context, entry.surah.name, entry.surah.englishName),
       ayah: entry.verse.numberInSurah,
       verseText: entry.verse.text,
       repeat: _repeat,
       continuous: _continuous,
+      speed: _speed,
       onRepeat: _setRepeat,
+      onSpeed: _setSpeed,
       onContinuous: _setContinuous,
       onStop: _stopRecitation,
     );
@@ -1085,14 +1157,9 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final gold = isDark ? AppTheme.gold : const Color(0xFF8C642B);
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: theme.scaffoldBackgroundColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (bottomSheetContext) => StatefulBuilder(
+    await showAppSheet<void>(
+      context,
+      (_) => StatefulBuilder(
         builder: (context, setSheetState) {
           final currentTheme = _settings.readingTheme;
 
@@ -1116,7 +1183,6 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
               padding: EdgeInsets.only(
                 left: 20,
                 right: 20,
-                top: 16,
                 bottom: MediaQuery.of(context).viewInsets.bottom + 20,
               ),
               child: SingleChildScrollView(
@@ -1124,41 +1190,19 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // شريط السحب والعنوان
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.outlineVariant,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+                    AppSheetHeading(
+                      title: appText(
+                        context,
+                        'تخصيص القراءة',
+                        'Reading appearance',
+                      ),
+                      horizontalPadding: 0,
+                      trailing: IconButton(
+                        tooltip: appText(context, 'إغلاق', 'Close'),
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () => Navigator.pop(context),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Icon(Icons.tune_rounded, color: gold, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            appText(
-                              context,
-                              'تخصيص القراءة',
-                              'Reading appearance',
-                            ),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close_rounded, size: 20),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ],
-                    ),
-                    const Divider(height: 16),
 
                     if (!appIsDark) ...[
                       // 1. سمة القراءة (نهاري - ورقي دافئ - ليلي)
@@ -1452,7 +1496,9 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
             color: bg,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? border : Colors.grey.withValues(alpha: 0.3),
+              color: selected
+                  ? border
+                  : Theme.of(context).colorScheme.outlineVariant,
               width: selected ? 2.0 : 0.8,
             ),
             boxShadow: selected
@@ -1471,7 +1517,7 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
               Icon(
                 icon,
                 size: 22,
-                color: selected ? border : text.withValues(alpha: 0.6),
+                color: selected ? border : border.withValues(alpha: .75),
               ),
               const SizedBox(height: 6),
               Text(

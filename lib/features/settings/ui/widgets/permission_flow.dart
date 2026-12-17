@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart'
     show openAppSettings;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/services/adhan_native_bridge.dart';
 import '../../../../core/services/location_service.dart';
@@ -18,8 +19,8 @@ enum _Step { notifications, locationServices, location, fullScreen, battery }
 
 /// Asks for every permission Tamanina needs, one at a time, explaining each.
 ///
-/// It runs once per cold start and only for what is still missing, so a user
-/// who skipped or refused something is asked again the next time the app opens.
+/// It checks for missing permissions once per cold start. Dismissing a request
+/// defers it for a week while the related setting remains available.
 /// A permission the system will no longer prompt for sends the user to Settings,
 /// and the flow continues when they come back.
 class PermissionFlow {
@@ -40,11 +41,21 @@ class PermissionFlow {
     final native = const AdhanNativeBridge();
     // Never cover the adhan screen.
     if ((await native.status()).playing) return;
+    final prefs = await SharedPreferences.getInstance();
     for (final step in _Step.values) {
       if (!context.mounted) return;
+      final key = 'permission_deferred_${step.name}';
+      final deferredUntil = prefs.getInt(key) ?? 0;
+      if (deferredUntil > DateTime.now().millisecondsSinceEpoch) continue;
       if (await _missing(step)) {
         if (!context.mounted) return;
         await _handle(context, step);
+        if (await _missing(step)) {
+          await prefs.setInt(
+            key,
+            DateTime.now().add(const Duration(days: 7)).millisecondsSinceEpoch,
+          );
+        }
       }
     }
     if (sl.isRegistered<PrayerServiceEnhanced>()) {
@@ -77,16 +88,22 @@ class PermissionFlow {
           return permission == LocationPermission.denied ||
               permission == LocationPermission.deniedForever;
         case _Step.fullScreen:
-          return _android &&
+          return _usesScheduledAdhan &&
               !await const AdhanNativeBridge().canUseFullScreenIntent();
         case _Step.battery:
-          if (!_android) return false;
+          if (!_usesScheduledAdhan) return false;
           final data = await const AdhanNativeBridge().diagnostics();
           return data != null && data['batteryUnrestricted'] == false;
       }
     } catch (_) {
       return false;
     }
+  }
+
+  static bool get _usesScheduledAdhan {
+    if (!_android || !sl.isRegistered<SettingsRepository>()) return false;
+    final settings = sl<SettingsRepository>().currentSettings;
+    return settings.notificationsEnabled && settings.muadhinMode;
   }
 
   static bool get _usesManualLocation =>
@@ -173,25 +190,14 @@ class PermissionFlow {
     required String title,
     required String body,
     required String allow,
-  }) => showDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (context) => AlertDialog(
-      icon: Icon(icon, size: 32),
-      title: Text(title, textAlign: TextAlign.center),
-      content: Text(body, textAlign: TextAlign.center),
-      actionsAlignment: MainAxisAlignment.center,
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(appText(context, 'لاحقًا', 'Later')),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(allow),
-        ),
-      ],
-    ),
+  }) => showAppPrompt(
+    context,
+    icon: icon,
+    title: title,
+    body: body,
+    action: allow,
+    cancel: appText(context, 'لاحقًا', 'Later'),
+    dismissible: false,
   );
 
   /// Waits for the app to come back to the foreground (for example after the

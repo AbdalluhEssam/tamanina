@@ -39,6 +39,46 @@ class HomeHeroCard extends StatelessWidget {
     final hasCity = city.isNotEmpty;
     final hijri = schedule?.hijriDate;
 
+    final dateLabels = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (hijri != null && hijri.isNotEmpty)
+          Text(
+            hijri,
+            style: theme.bodyMedium?.copyWith(
+              color: HomePalette.ivory,
+              fontWeight: FontWeight.w700,
+              height: 1.3,
+            ),
+          ),
+        Text(
+          day,
+          style: theme.bodySmall?.copyWith(
+            color: HomePalette.mist,
+            height: 1.4,
+          ),
+        ),
+      ],
+    );
+    final cityAction = TextButton.icon(
+      onPressed: onChangeCity,
+      style: TextButton.styleFrom(
+        alignment: AlignmentDirectional.centerStart,
+        foregroundColor: HomePalette.ivory,
+        minimumSize: const Size(44, 44),
+        padding: EdgeInsets.zero,
+      ),
+      icon: const Icon(Icons.place_outlined, size: 18, color: HomePalette.gold),
+      label: Text(
+        hasCity
+            ? localizedCityName(city, arabic: locale == 'ar')
+            : appText(context, 'اختر مدينتك', 'Choose your city'),
+        style: theme.bodySmall?.copyWith(
+          color: HomePalette.ivory,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
     final dateAndCity = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -51,56 +91,12 @@ class HomeHeroCard extends StatelessWidget {
               size: 16,
             ),
             const SizedBox(width: 7),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (hijri != null && hijri.isNotEmpty)
-                    Text(
-                      hijri,
-                      style: theme.bodyMedium?.copyWith(
-                        color: HomePalette.ivory,
-                        fontWeight: FontWeight.w700,
-                        height: 1.3,
-                      ),
-                    ),
-                  Text(
-                    day,
-                    style: theme.bodySmall?.copyWith(
-                      color: HomePalette.mist,
-                      height: 1.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            Expanded(child: dateLabels),
           ],
         ),
         const SizedBox(height: 7),
-        const Divider(height: 1, color: Color(0x4DAEC7B4)),
-        TextButton.icon(
-          onPressed: onChangeCity,
-          style: TextButton.styleFrom(
-            alignment: AlignmentDirectional.centerStart,
-            foregroundColor: HomePalette.ivory,
-            minimumSize: const Size(44, 44),
-            padding: EdgeInsets.zero,
-          ),
-          icon: const Icon(
-            Icons.place_outlined,
-            size: 18,
-            color: HomePalette.gold,
-          ),
-          label: Text(
-            hasCity
-                ? localizedCityName(city, arabic: locale == 'ar')
-                : appText(context, 'اختر مدينتك', 'Choose your city'),
-            style: theme.bodySmall?.copyWith(
-              color: HomePalette.ivory,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
+        Divider(height: 1, color: HomePalette.mist.withValues(alpha: .28)),
+        cityAction,
       ],
     );
     final prayer = Column(
@@ -199,8 +195,19 @@ class HomeHeroCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   nextPrayerAction,
-                  const SizedBox(height: 12),
-                  dateAndCity,
+                  const SizedBox(height: 9),
+                  Divider(
+                    height: 1,
+                    color: HomePalette.mist.withValues(alpha: .28),
+                  ),
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      Expanded(flex: 3, child: dateLabels),
+                      const SizedBox(width: 8),
+                      Flexible(flex: 2, child: cityAction),
+                    ],
+                  ),
                 ],
               );
             }

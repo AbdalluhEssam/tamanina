@@ -447,9 +447,11 @@ void main() {
         final icon = tester.widget<Icon>(
           find.descendant(of: next, matching: find.byType(Icon)),
         );
+        expect(icon.icon, Icons.chevron_right_rounded);
+        expect(icon.icon?.matchTextDirection, isTrue);
         expect(
-          icon.icon,
-          arabic ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+          Directionality.of(tester.element(next)),
+          arabic ? TextDirection.rtl : TextDirection.ltr,
         );
         await tester.tap(next);
         await tester.pumpAndSettle();
@@ -546,7 +548,7 @@ void main() {
   });
 
   testWidgets(
-    'worship focus is visible before the timetable and tracks activity',
+    'memorization is visible first and worship focus tracks activity',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(320, 660);
@@ -566,6 +568,9 @@ void main() {
         of: tracker,
         matching: find.text('$count/2'),
       );
+      expect(find.text('اختبر حفظك').hitTestable(), findsOneWidget);
+      await tester.ensureVisible(title);
+      await tester.pumpAndSettle();
       expect(title.hitTestable(), findsOneWidget);
       expect(countBefore, findsOneWidget);
 
@@ -610,7 +615,7 @@ void main() {
     WorshipShortcuts.instance.open(AppRoutes.azkar);
     await tester.pumpWidget(_app(preferences, settings));
     await tester.pumpAndSettle();
-    expect(find.text('Choose a collection'), findsOneWidget);
+    expect(find.text('Your daily adhkar'), findsOneWidget);
 
     for (final (route, category) in [
       (AppRoutes.morningAdhkar, AdhkarCategory.morning),

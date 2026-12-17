@@ -1,3 +1,4 @@
+import '../../../statistics/data/worship_activity.dart';
 import '../model/home_feature.dart';
 import 'home_repository.dart';
 
@@ -96,11 +97,12 @@ class HomeRepositoryImpl implements HomeRepository {
 
   @override
   Map<String, int> getUserStats() {
+    final today = DateTime.now();
     return {
-      'todayAzkar': 5,
-      'todaySebha': 99,
-      'todayQuran': 2, // pages read
-      'streak': 7, // consecutive days
+      'todayAzkar': WorshipLog.count(WorshipActivity.adhkar, today),
+      'todaySebha': WorshipLog.count(WorshipActivity.tasbeeh, today),
+      'todayQuran': WorshipLog.count(WorshipActivity.quran, today),
+      'streak': WorshipLog.currentStreak(date: today),
     };
   }
 }

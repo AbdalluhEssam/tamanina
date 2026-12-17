@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -47,6 +48,17 @@ class TamaninaApp extends StatelessWidget {
             localizationsDelegates: context.localizationDelegates,
             onGenerateRoute: appRouter.generateRoute,
             initialRoute: AppRoutes.splash,
+            // The default for every screen; some set their own bottom edge.
+            builder: (context, child) {
+              final theme = Theme.of(context);
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value: AppTheme.systemBars(
+                  theme.brightness,
+                  theme.scaffoldBackgroundColor,
+                ),
+                child: child!,
+              );
+            },
           );
         },
       ),

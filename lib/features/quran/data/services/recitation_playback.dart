@@ -7,6 +7,8 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../core/services/app_audio_player.dart';
+
 Uri? _artwork;
 
 /// The cover image shown in the media notification and on the lock screen.
@@ -31,7 +33,10 @@ Future<Uri?> recitationArtwork() async {
 
 class RecitationPlayback extends BaseAudioHandler {
   RecitationPlayback._() {
-    _player.playbackEventStream.listen((_) => _publishState());
+    _player.playbackEventStream.listen((event) {
+      _publishDuration(event.currentIndex, event.duration);
+      _publishState();
+    });
     _player.errorStream.listen((_) => unawaited(stop()));
     _player.currentIndexStream.listen(_onIndex);
     _player.playerStateStream.listen((state) {
@@ -60,7 +65,17 @@ class RecitationPlayback extends BaseAudioHandler {
         Error.throwWithStackTrace(error, stackTrace);
       });
 
-  final _player = AudioPlayer();
+  /// Stops the recitation if the service was ever started, without starting it
+  /// just to stop it.
+  static Future<void> stopIfRunning() async {
+    final running = _instance;
+    if (running == null) return;
+    try {
+      await (await running).stop();
+    } catch (_) {}
+  }
+
+  final _player = AppAudioPlayer();
   final _completions = StreamController<void>.broadcast();
   List<MediaItem> _items = const [];
   int _revision = 0;
@@ -76,7 +91,23 @@ class RecitationPlayback extends BaseAudioHandler {
     _publishState();
   }
 
+  /// The lock screen shows a seek bar only when it knows the verse's length.
+  void _publishDuration(int? index, Duration? duration) {
+    final item = mediaItem.value;
+    if (item == null ||
+        duration == null ||
+        item.duration == duration ||
+        (index != null &&
+            index < _items.length &&
+            _items[index].id != item.id)) {
+      return;
+    }
+    mediaItem.add(item.copyWith(duration: duration));
+  }
+
   bool get hasPage => mediaItem.value != null;
+
+  double get speed => _player.speed;
 
   Future<void> preparePage({
     required int page,
@@ -105,6 +136,7 @@ class RecitationPlayback extends BaseAudioHandler {
         MediaControl.skipToNext,
         MediaControl.stop,
       ],
+      systemActions: const {MediaAction.seek},
       androidCompactActionIndices: const [0, 1, 2],
       processingState: switch (_player.processingState) {
         ProcessingState.idle => AudioProcessingState.idle,
@@ -114,6 +146,7 @@ class RecitationPlayback extends BaseAudioHandler {
         ProcessingState.completed => AudioProcessingState.completed,
       },
       playing: _player.playing,
+      speed: _player.speed,
       updatePosition: _player.position,
       bufferedPosition: _player.bufferedPosition,
     ),
@@ -124,6 +157,15 @@ class RecitationPlayback extends BaseAudioHandler {
 
   @override
   Future<void> pause() => _player.pause();
+
+  @override
+  Future<void> seek(Duration position) => _player.seek(position);
+
+  @override
+  Future<void> setSpeed(double speed) async {
+    await _player.setSpeed(speed);
+    _publishState();
+  }
 
   @override
   Future<void> skipToNext() => _player.seekToNext();

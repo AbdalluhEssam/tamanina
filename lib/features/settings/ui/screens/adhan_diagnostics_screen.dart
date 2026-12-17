@@ -5,10 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/adhan_native_bridge.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../../core/services/notification_service_enhanced.dart';
 import '../../../../core/services/service_locator.dart';
+import '../../../../core/services/worship_shortcuts.dart';
 import '../../../../core/settings/settings_cubit.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 
@@ -26,6 +28,9 @@ class _AdhanDiagnosticsScreenState extends State<AdhanDiagnosticsScreen>
   final _native = const AdhanNativeBridge();
   Map<String, Object?>? _data;
   var _loading = true;
+
+  /// Outlives this screen, as the scheduled test does.
+  static Timer? _testScreen;
 
   @override
   void initState() {
@@ -60,15 +65,33 @@ class _AdhanDiagnosticsScreenState extends State<AdhanDiagnosticsScreen>
     await _refresh();
   }
 
+  /// Android opens the adhan screen by itself only over a locked or unused
+  /// phone. A real adhan also opens it while the app is in use, so the test does.
+  void _followTest() {
+    _testScreen?.cancel();
+    _testScreen = Timer(const Duration(seconds: 10), () {
+      if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        return;
+      }
+      WorshipShortcuts.instance.open(
+        '${AppRoutes.adhan}?prayer=Test&arabic=${Uri.encodeComponent('اختبار')}'
+        '&fajr=false&follow=1',
+      );
+    });
+  }
+
   Future<void> _test() async {
     final volume = context.read<SettingsCubit>().currentSettings.adhanVolume;
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     final ok = await _native.scheduleTest(
       title: arabic ? 'اختبار الأذان' : 'Adhan test',
       stopLabel: arabic ? 'إيقاف الأذان' : 'Stop adhan',
+      pauseLabel: arabic ? 'إيقاف مؤقت' : 'Pause',
+      resumeLabel: arabic ? 'متابعة' : 'Resume',
       volume: volume <= 0 ? 1 : volume,
     );
     if (!mounted) return;
+    if (ok) _followTest();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -183,16 +206,21 @@ class _AdhanDiagnosticsScreenState extends State<AdhanDiagnosticsScreen>
       ),
       _row(
         context,
-        ok: alarmVolume > 0,
+        ok: alarmVolume >= alarmMax * AdhanNativeBridge.lowAlarmVolume,
         ar: 'صوت المنبّه مرتفع',
         en: 'Alarm volume is up',
         detailAr:
             'مستوى صوت المنبّه: $alarmVolume من $alarmMax. الأذان يشتغل على صوت المنبّه ويعمل حتى والهاتف صامت.',
         detailEn:
             'Alarm volume: $alarmVolume of $alarmMax. The adhan uses the alarm volume and plays even when the phone is on silent.',
-        actionAr: 'فتح الإعدادات',
-        actionEn: 'Open settings',
-        action: openAppSettings,
+        actionAr: 'ارفعه',
+        actionEn: 'Raise it',
+        action: () async {
+          await _native.setAlarmVolume(
+            AdhanNativeBridge.comfortableAlarmVolume,
+          );
+          await _refresh();
+        },
       ),
       _row(
         context,

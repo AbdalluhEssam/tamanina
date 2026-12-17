@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/audio/audio_catalog.dart';
 import '../../../../core/audio/audio_library.dart';
@@ -13,12 +14,7 @@ import '../../../quran/data/services/mushaf_pages.dart';
 /// first launch and available later from Settings.
 Future<void> showPacksSheet(BuildContext context, {bool firstRun = false}) {
   if (firstRun) unawaited(DownloadCenter.markOffered());
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => _PacksSheet(firstRun: firstRun),
-  );
+  return showAppSheet<void>(context, (_) => _PacksSheet(firstRun: firstRun));
 }
 
 class _PackRow {
@@ -84,8 +80,8 @@ class _PacksSheetState extends State<_PacksSheet> {
       rows.add(
         _PackRow(
           id: DownloadCenter.adhanId(voice.id),
-          titleAr: 'أذان: ${voice.nameAr}',
-          titleEn: 'Adhan: ${voice.nameEn}',
+          titleAr: 'أذان ${voice.nameAr}',
+          titleEn: 'Adhan by ${voice.nameEn}',
           detailAr: voice.credit ?? 'صوت مؤذن إضافي',
           detailEn: voice.credit ?? 'Additional muezzin voice',
           bytes: library.downloadBytes(voice),
@@ -131,20 +127,28 @@ class _PacksSheetState extends State<_PacksSheet> {
     final busy = DownloadCenter.instance.busy;
     if (_wasBusy && !busy && mounted) {
       setState(() {
-        _selected.clear();
         _rows = _load();
       });
     }
     _wasBusy = busy;
   }
 
-  String _size(int bytes) => bytes >= 1 << 20
-      ? '${(bytes / (1 << 20)).toStringAsFixed(bytes >= 100 << 20 ? 0 : 1)} MB'
-      : '${(bytes / 1024).ceil()} KB';
+  String _size(BuildContext context, int bytes) {
+    final megabytes = bytes >= 1 << 20;
+    final number = megabytes ? bytes / (1 << 20) : (bytes / 1024).ceil();
+    final format = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toString(),
+    )..maximumFractionDigits = megabytes && number < 100 ? 1 : 0;
+    final value = format.format(number);
+    return megabytes
+        ? appText(context, '$value م.ب', '$value MB')
+        : appText(context, '$value ك.ب', '$value KB');
+  }
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
+      top: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.85,
@@ -152,11 +156,41 @@ class _PacksSheetState extends State<_PacksSheet> {
         child: FutureBuilder<List<_PackRow>>(
           future: _rows,
           builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      appText(
+                        context,
+                        'تعذّر عرض التحميلات',
+                        'Could not load downloads',
+                      ),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () => setState(() => _rows = _load()),
+                      child: Text(appText(context, 'حاول مجددًا', 'Try again')),
+                    ),
+                  ],
+                ),
+              );
+            }
             final rows = snapshot.data;
             if (rows == null) {
-              return const SizedBox(
-                height: 160,
-                child: Center(child: CircularProgressIndicator()),
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppSheetHeading(
+                    title: appText(context, 'التحميلات', 'Downloads'),
+                  ),
+                  const SizedBox(height: 160, child: ListSkeleton(rows: 3)),
+                ],
               );
             }
             if (!_initialized) {
@@ -181,39 +215,34 @@ class _PacksSheetState extends State<_PacksSheet> {
     final center = DownloadCenter.instance;
     final pending = rows.where((r) => _selected.contains(r.id) && !r.installed);
     final total = pending.fold<int>(0, (sum, r) => sum + r.bytes);
+    final colors = Theme.of(context).colorScheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-          child: Column(
-            children: [
-              Text(
-                appText(
-                  context,
-                  widget.firstRun ? 'حمّل ما تحتاجه' : 'التحميلات',
-                  widget.firstRun ? 'Download what you need' : 'Downloads',
-                ),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                appText(
-                  context,
-                  'التطبيق خفيف، وكل شيء إضافي يُحمَّل مرة واحدة ويبقى على جهازك. يُفضَّل استخدام Wi-Fi.',
-                  'The app stays small. Extras download once and stay on your device. Wi-Fi is best.',
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
+        AppSheetHeading(
+          title: appText(context, 'التحميلات', 'Downloads'),
+          description: appText(
+            context,
+            'اختر ما تريد حفظه على جهازك للاستخدام بدون إنترنت.',
+            'Choose what to keep on your device for offline use.',
           ),
         ),
+        Divider(height: 1, color: colors.outlineVariant),
         Flexible(
-          child: ListView(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(12, 5, 12, 5),
             shrinkWrap: true,
-            children: [for (final row in rows) _row(context, row, center)],
+            itemCount: rows.length,
+            separatorBuilder: (_, _) => Divider(
+              height: 1,
+              indent: 12,
+              endIndent: 12,
+              color: colors.outlineVariant,
+            ),
+            itemBuilder: (context, index) => _row(context, rows[index], center),
           ),
         ),
+        Divider(height: 1, color: colors.outlineVariant),
         Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -239,12 +268,14 @@ class _PacksSheetState extends State<_PacksSheet> {
                           center.start(pending.map((r) => r.id), _catalog),
                         ),
                   child: Text(
-                    pending.isEmpty
+                    center.busy
+                        ? appText(context, 'التحميل جارٍ', 'Downloading…')
+                        : pending.isEmpty
                         ? appText(context, 'لا شيء للتحميل', 'Nothing selected')
                         : appText(
                             context,
-                            'حمّل (${_size(total)})',
-                            'Download (${_size(total)})',
+                            'حمّل (${_size(context, total)})',
+                            'Download (${_size(context, total)})',
                           ),
                   ),
                 ),
@@ -260,7 +291,12 @@ class _PacksSheetState extends State<_PacksSheet> {
     final running = center.isRunning(row.id);
     final progress = center.progress(row.id);
     final failed = center.hasFailed(row.id);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return CheckboxListTile(
+      controlAffinity: ListTileControlAffinity.trailing,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       value: row.installed || _selected.contains(row.id),
       onChanged: row.installed || running
           ? null
@@ -271,12 +307,22 @@ class _PacksSheetState extends State<_PacksSheet> {
                 _selected.remove(row.id);
               }
             }),
-      title: Text(appText(context, row.titleAr, row.titleEn)),
+      title: Text(
+        appText(context, row.titleAr, row.titleEn),
+        style: theme.textTheme.titleSmall,
+      ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(appText(context, row.detailAr, row.detailEn)),
+          const SizedBox(height: 3),
           Text(
-            '${appText(context, row.detailAr, row.detailEn)} • ${_size(row.bytes)}',
+            row.installed
+                ? appText(context, 'محفوظ على الجهاز', 'Saved on this device')
+                : _size(context, row.bytes),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: colors.secondary,
+            ),
           ),
           if (running)
             Padding(
@@ -286,8 +332,18 @@ class _PacksSheetState extends State<_PacksSheet> {
                   Expanded(
                     child: LinearProgressIndicator(
                       value: (progress ?? 0) > 0 ? progress : null,
+                      minHeight: 4,
+                      borderRadius: BorderRadius.circular(3),
                     ),
                   ),
+                  if ((progress ?? 0) > 0)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 8),
+                      child: Text(
+                        '${((progress ?? 0) * 100).round()}%',
+                        style: theme.textTheme.labelSmall,
+                      ),
+                    ),
                   IconButton(
                     tooltip: appText(context, 'إلغاء', 'Cancel'),
                     icon: const Icon(Icons.close),
@@ -305,7 +361,6 @@ class _PacksSheetState extends State<_PacksSheet> {
               ),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
-          if (row.installed) Text(appText(context, 'محمّل', 'Downloaded')),
         ],
       ),
     );

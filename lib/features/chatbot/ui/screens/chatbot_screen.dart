@@ -42,100 +42,112 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   Future<void> _manageLocalModel(LocalAssistantModel model) async {
     await model.check();
     if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
-      showDragHandle: true,
-      isScrollControlled: true,
-      constraints: const BoxConstraints(maxWidth: 520),
-      builder: (context) => ListenableBuilder(
+    await showAppSheet<void>(
+      context,
+      (context) => ListenableBuilder(
         listenable: model,
         builder: (context, _) {
           final status = model.status;
           return SafeArea(
             top: false,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              padding: const EdgeInsets.only(bottom: 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    appText(
+                  AppSheetHeading(
+                    title: appText(
                       context,
-                      'الذكاء الاصطناعي على الجهاز',
-                      'On-device AI',
+                      'المساعد بدون إنترنت',
+                      'Offline assistant',
                     ),
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    status == LocalModelStatus.ready
+                    description: status == LocalModelStatus.ready
                         ? appText(
                             context,
-                            'النموذج جاهز. الأسئلة المفتوحة تُعالَج على جهازك من غير اتصال.',
-                            'The model is ready. Open-ended questions run on your device without a connection.',
+                            'النموذج محفوظ وجاهز للإجابة على جهازك.',
+                            'The model is saved and ready to answer on your device.',
                           )
                         : appText(
                             context,
-                            'نزّل النموذج مرة واحدة (491 ميجابايت) عشان تسأل من غير إنترنت.',
-                            'Download the model once (491 MB) to ask questions offline.',
+                            'نزّل النموذج مرة واحدة (491 ميجابايت) لتستخدم المساعد بدون إنترنت.',
+                            'Download the 491 MB model once to use the assistant offline.',
                           ),
                   ),
-                  const SizedBox(height: 16),
-                  if (status == LocalModelStatus.downloading) ...[
-                    LinearProgressIndicator(value: model.percent / 100),
-                    const SizedBox(height: 8),
-                    Text(
-                      model.percent == 100
-                          ? appText(
-                              context,
-                              'جارٍ التحقق من الملف',
-                              'Verifying the file',
-                            )
-                          : appText(
-                              context,
-                              'تم تنزيل ${model.percent}٪',
-                              '${model.percent}% downloaded',
-                            ),
-                    ),
-                    TextButton(
-                      onPressed: model.cancelDownload,
-                      child: Text(
-                        appText(context, 'إلغاء التنزيل', 'Cancel download'),
-                      ),
-                    ),
-                  ] else if (status == LocalModelStatus.ready)
-                    OutlinedButton(
-                      onPressed: model.remove,
-                      child: Text(
-                        appText(
-                          context,
-                          'إزالة النموذج من الجهاز',
-                          'Remove model from this device',
-                        ),
-                      ),
-                    )
-                  else ...[
-                    if (status == LocalModelStatus.failed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          appText(
-                            context,
-                            'تعذّر إكمال العملية. جرّب مرة تانية.',
-                            'Could not complete the operation. Try again.',
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 16),
+                        if (status == LocalModelStatus.downloading) ...[
+                          LinearProgressIndicator(
+                            value: model.percent / 100,
+                            minHeight: 5,
+                            borderRadius: BorderRadius.circular(4),
                           ),
-                        ),
-                      ),
-                    FilledButton.icon(
-                      onPressed: model.download,
-                      icon: const Icon(Icons.download_rounded),
-                      label: Text(
-                        appText(context, 'تنزيل النموذج', 'Download model'),
-                      ),
+                          const SizedBox(height: 8),
+                          Text(
+                            model.percent == 100
+                                ? appText(
+                                    context,
+                                    'جارٍ التحقق من الملف',
+                                    'Verifying the file',
+                                  )
+                                : appText(
+                                    context,
+                                    'تم تنزيل ${model.percent}٪',
+                                    '${model.percent}% downloaded',
+                                  ),
+                          ),
+                          TextButton(
+                            onPressed: model.cancelDownload,
+                            child: Text(
+                              appText(
+                                context,
+                                'إلغاء التنزيل',
+                                'Cancel download',
+                              ),
+                            ),
+                          ),
+                        ] else if (status == LocalModelStatus.ready)
+                          OutlinedButton(
+                            onPressed: model.remove,
+                            child: Text(
+                              appText(
+                                context,
+                                'إزالة النموذج من الجهاز',
+                                'Remove model from this device',
+                              ),
+                            ),
+                          )
+                        else ...[
+                          if (status == LocalModelStatus.failed)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Text(
+                                appText(
+                                  context,
+                                  'تعذّر إكمال العملية. جرّب مرة تانية.',
+                                  'Could not complete the operation. Try again.',
+                                ),
+                              ),
+                            ),
+                          FilledButton.icon(
+                            onPressed: model.download,
+                            icon: const Icon(Icons.download_rounded),
+                            label: Text(
+                              appText(
+                                context,
+                                'تنزيل النموذج',
+                                'Download model',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
@@ -148,12 +160,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   Future<void> _history() async {
     final cubit = context.read<ChatbotCubit>();
     var query = '';
-    final selection = await showModalBottomSheet<(String?, bool)>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => StatefulBuilder(
+    final selection = await showAppSheet<(String?, bool)>(
+      context,
+      (context) => StatefulBuilder(
         builder: (context, update) {
           final term = query.trim().toLowerCase();
           final sessions = cubit.chatHistory.where(
@@ -165,15 +174,21 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
             heightFactor: .75,
             child: ContentFrame(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  0,
+                  16,
+                  MediaQuery.viewInsetsOf(context).bottom + 12,
+                ),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
-                  ListTile(
-                    title: Text(
-                      appText(
-                        context,
-                        'المحادثات السابقة',
-                        'Past conversations',
-                      ),
+                  AppSheetHeading(
+                    horizontalPadding: 4,
+                    title: appText(
+                      context,
+                      'المحادثات السابقة',
+                      'Past conversations',
                     ),
                     trailing: IconButton(
                       tooltip: appText(
@@ -248,29 +263,26 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       await cubit.switchToSession(id);
       return;
     }
-    final confirmed = await showAdaptiveDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog.adaptive(
-        title: Text(
-          id == null
-              ? appText(context, 'حذف المحادثات؟', 'Clear conversations?')
-              : appText(
-                  context,
-                  'حذف هذه المحادثة؟',
-                  'Delete this conversation?',
-                ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(appText(context, 'إلغاء', 'Cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(appText(context, 'حذف', 'Delete')),
-          ),
-        ],
-      ),
+    final confirmed = await showAppPrompt(
+      context,
+      icon: Icons.delete_outline_rounded,
+      title: id == null
+          ? appText(context, 'حذف المحادثات؟', 'Clear conversations?')
+          : appText(context, 'حذف هذه المحادثة؟', 'Delete this conversation?'),
+      body: id == null
+          ? appText(
+              context,
+              'سيُحذف سجل المحادثات من هذا الجهاز.',
+              'Chat history will be removed from this device.',
+            )
+          : appText(
+              context,
+              'ستُحذف رسائل هذه المحادثة من هذا الجهاز.',
+              'The messages in this conversation will be removed from this device.',
+            ),
+      action: appText(context, 'حذف', 'Delete'),
+      cancel: appText(context, 'إلغاء', 'Cancel'),
+      destructive: true,
     );
     if (confirmed != true || !mounted) return;
     if (id == null) {

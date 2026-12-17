@@ -1,7 +1,7 @@
 name: tamanina
 description: Tamanina brings together offline Quran reading, local prayer times and reminders, daily adhkar, and tasbeeh.
 
-version: 1.0.2+13
+version: 1.0.3+14
 publish_to: 'none'
 
 environment:
@@ -39,6 +39,7 @@ dependencies:
   package_info_plus: ^9.0.0
   new_version_plus: ^1.0.1
   app_links: ^6.4.1
+  device_info_plus: ^10.1.2
   permission_handler: ^11.3.1
   geolocator: ^10.1.0
   http: ^1.1.2
@@ -72,6 +73,8 @@ dependencies:
   fllama: ^0.0.1
   crypto: ^3.0.0
   firebase_remote_config: ^4.4.7
+  # 7.5+ raises the minimum Flutter to 3.44.
+  speech_to_text: '>=7.3.0 <7.5.0'
 
 dev_dependencies:
   flutter_test:

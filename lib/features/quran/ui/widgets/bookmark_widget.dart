@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../../core/theme/app_colors.dart';
-import '../../../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/tamanina_ui.dart';
 
 /// ويجت العلامة المرجعية المحسّن
 class BookmarkWidget extends StatefulWidget {
@@ -38,13 +39,15 @@ class _BookmarkWidgetState extends State<BookmarkWidget>
       vsync: this,
     );
 
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.2).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.2,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
 
-    _rotationAnimation = Tween<double>(begin: 0, end: 0.1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _rotationAnimation = Tween<double>(
+      begin: 0,
+      end: 0.1,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -84,10 +87,7 @@ class _BookmarkWidgetState extends State<BookmarkWidget>
                           end: Alignment.bottomRight,
                         )
                       : LinearGradient(
-                          colors: [
-                            Colors.grey.shade300,
-                            Colors.grey.shade400,
-                          ],
+                          colors: [Colors.grey.shade300, Colors.grey.shade400],
                         ),
                   borderRadius: BorderRadius.circular(12.r),
                   boxShadow: widget.isBookmarked
@@ -183,13 +183,10 @@ class _AdvancedBookmarkManagerState extends State<AdvancedBookmarkManager>
       vsync: this,
     );
 
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(1.0, 0.0),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _slideController,
-      curve: Curves.easeOutCubic,
-    ));
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(1.0, 0.0), end: Offset.zero).animate(
+          CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic),
+        );
 
     _slideController.forward();
   }
@@ -203,11 +200,15 @@ class _AdvancedBookmarkManagerState extends State<AdvancedBookmarkManager>
   List<BookmarkData> get filteredBookmarks {
     if (searchQuery.isEmpty) return widget.bookmarks;
     return widget.bookmarks
-        .where((bookmark) =>
-            bookmark.title.toLowerCase().contains(searchQuery.toLowerCase()) ||
-            bookmark.description
-                .toLowerCase()
-                .contains(searchQuery.toLowerCase()))
+        .where(
+          (bookmark) =>
+              bookmark.title.toLowerCase().contains(
+                searchQuery.toLowerCase(),
+              ) ||
+              bookmark.description.toLowerCase().contains(
+                searchQuery.toLowerCase(),
+              ),
+        )
         .toList();
   }
 
@@ -249,11 +250,7 @@ class _AdvancedBookmarkManagerState extends State<AdvancedBookmarkManager>
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(
-              Icons.close,
-              color: Colors.white,
-              size: 24.w,
-            ),
+            icon: Icon(Icons.close, color: Colors.white, size: 24.w),
           ),
           SizedBox(width: 8.w),
           Text(
@@ -401,9 +398,7 @@ class _AdvancedBookmarkManagerState extends State<AdvancedBookmarkManager>
           ],
         ),
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
       ),
       child: Material(
         color: Colors.transparent,
@@ -428,11 +423,7 @@ class _AdvancedBookmarkManagerState extends State<AdvancedBookmarkManager>
                     shape: BoxShape.circle,
                   ),
                   child: Center(
-                    child: Icon(
-                      bookmark.icon,
-                      color: Colors.white,
-                      size: 24.w,
-                    ),
+                    child: Icon(bookmark.icon, color: Colors.white, size: 24.w),
                   ),
                 ),
                 SizedBox(width: 16.w),
@@ -477,43 +468,17 @@ class _AdvancedBookmarkManagerState extends State<AdvancedBookmarkManager>
                     ],
                   ),
                 ),
-                PopupMenuButton<String>(
+                IconButton(
+                  tooltip: appText(
+                    context,
+                    'خيارات العلامة',
+                    'Bookmark options',
+                  ),
                   icon: Icon(
                     Icons.more_vert,
                     color: Colors.white.withValues(alpha: 0.8),
                   ),
-                  onSelected: (value) {
-                    switch (value) {
-                      case 'edit':
-                        widget.onBookmarkEdited(bookmark);
-                        break;
-                      case 'delete':
-                        widget.onBookmarkDeleted(bookmark);
-                        break;
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          Icon(Icons.edit, size: 18.w),
-                          SizedBox(width: 8.w),
-                          Text('تعديل'),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          Icon(Icons.delete, size: 18.w, color: Colors.red),
-                          SizedBox(width: 8.w),
-                          Text('حذف', style: TextStyle(color: Colors.red)),
-                        ],
-                      ),
-                    ),
-                  ],
+                  onPressed: () => _showBookmarkActions(bookmark),
                 ),
               ],
             ),
@@ -521,6 +486,36 @@ class _AdvancedBookmarkManagerState extends State<AdvancedBookmarkManager>
         ),
       ),
     );
+  }
+
+  Future<void> _showBookmarkActions(BookmarkData bookmark) async {
+    final edit = await showAppSheet<bool>(context, (context) {
+      final error = Theme.of(context).colorScheme.error;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppSheetHeading(title: bookmark.title),
+          ListTile(
+            leading: const Icon(Icons.edit_outlined),
+            title: Text(appText(context, 'تعديل العلامة', 'Edit bookmark')),
+            onTap: () => Navigator.pop(context, true),
+          ),
+          ListTile(
+            leading: const Icon(Icons.delete_outline_rounded),
+            title: Text(appText(context, 'حذف العلامة', 'Remove bookmark')),
+            textColor: error,
+            iconColor: error,
+            onTap: () => Navigator.pop(context, false),
+          ),
+        ],
+      );
+    });
+    if (!mounted || edit == null) return;
+    if (edit) {
+      widget.onBookmarkEdited(bookmark);
+    } else {
+      widget.onBookmarkDeleted(bookmark);
+    }
   }
 }
 
@@ -613,18 +608,12 @@ class QuickBookmarkWidget extends StatelessWidget {
               ],
             ),
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(
-              color: color.withValues(alpha: 0.5),
-            ),
+            border: Border.all(color: color.withValues(alpha: 0.5)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                color: color,
-                size: 16.w,
-              ),
+              Icon(icon, color: color, size: 16.w),
               SizedBox(width: 6.w),
               Text(
                 title,

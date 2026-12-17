@@ -1,6 +1,6 @@
 import 'package:hive_flutter/hive_flutter.dart';
 
-enum WorshipActivity { tasbeeh, adhkar, quran, prayer }
+enum WorshipActivity { tasbeeh, adhkar, quran, prayer, hifz }
 
 class WorshipLog {
   static bool get isAvailable => Hive.isBoxOpen('statistics');
@@ -27,8 +27,11 @@ class WorshipLog {
       WorshipActivity.adhkar => 'total_azkar',
       WorshipActivity.quran => 'total_quran_pages',
       WorshipActivity.prayer => 'prayers_on_time',
+      WorshipActivity.hifz => null,
     };
-    var total = (box.get(legacyKey, defaultValue: 0) as num).toInt();
+    var total = legacyKey == null
+        ? 0
+        : (box.get(legacyKey, defaultValue: 0) as num).toInt();
     for (final key in box.keys.whereType<String>()) {
       if (key.startsWith('activity_${activity.name}_')) {
         total += (box.get(key) as num).toInt();
@@ -57,7 +60,10 @@ class WorshipLog {
 
   static bool prayerCompleted(String prayer, DateTime date) {
     if (!isAvailable) return false;
-    return (box.get('completed_prayer_${_dateKey(date)}', defaultValue: <String>[])
+    return (box.get(
+              'completed_prayer_${_dateKey(date)}',
+              defaultValue: <String>[],
+            )
             as List)
         .contains(prayer);
   }
@@ -101,28 +107,24 @@ class WorshipLog {
     return (prayers * 25) + (adhkar * 20) + (quran * 10) + (tasbeeh ~/ 5);
   }
 
-  /// السلسلة اليومية الحالية بالأيام
-  static int currentStreak() {
-    if (!isAvailable) return 1;
-    final today = DateTime.now();
-    int streak = 0;
-    // Check backwards from today or yesterday
-    for (int i = 0; i < 30; i++) {
-      final target = DateTime(today.year, today.month, today.day - i);
-      final countTotal = count(WorshipActivity.prayer, target) +
-          count(WorshipActivity.adhkar, target) +
-          count(WorshipActivity.quran, target) +
-          count(WorshipActivity.tasbeeh, target);
-      if (countTotal > 0) {
-        streak++;
-      } else if (i == 0) {
-        // Today has just started or no logs yet, check yesterday before breaking
-        continue;
-      } else {
-        break;
-      }
+  static bool hasActivity(DateTime date, {WorshipActivity? activity}) =>
+      activity == null
+      ? WorshipActivity.values.any((kind) => count(kind, date) > 0)
+      : count(activity, date) > 0;
+
+  /// An unfinished current day leaves yesterday's streak available to extend.
+  static int currentStreak({DateTime? date, WorshipActivity? activity}) {
+    final today = day(date ?? DateTime.now());
+    var offset = hasActivity(today, activity: activity) ? 0 : 1;
+    var streak = 0;
+    while (hasActivity(
+      DateTime(today.year, today.month, today.day - offset),
+      activity: activity,
+    )) {
+      streak++;
+      offset++;
     }
-    return streak == 0 ? 1 : streak;
+    return streak;
   }
 
   /// شارة المستخدم بناءً على إجمالي النقاط

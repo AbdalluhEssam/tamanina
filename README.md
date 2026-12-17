@@ -7,7 +7,7 @@ Created By **Abdalluh Essam** 🇪🇬
 
 ---
 
-For store metadata, signing, and release builds, see the [production release guide](PRODUCTION_RELEASE.md).
+For store metadata, signing, and release builds, see the [production release guide](PRODUCTION_RELEASE.md). Feature documentation, including the recitation test, is in [docs/](docs/README.md).
 
 ## Features
 

@@ -83,6 +83,8 @@ class AppRoutes {
   static const String notificationSettings = '/notification-settings';
   static const String mushafReader = '/mushaf-reader';
   static const String alKahfReader = '/mushaf-reader/al-kahf';
+  static const String hifz = '/hifz';
+  static const String ramadan = '/ramadan';
   static const String adhan = '/adhan';
 }
 

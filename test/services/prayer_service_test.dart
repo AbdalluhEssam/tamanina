@@ -23,10 +23,7 @@ void main() {
 
       test('should set and get calculation method correctly', () async {
         await prayerService.setCalculationMethod(PrayerCalculationMethod.isna);
-        expect(
-          prayerService.calculationMethod,
-          PrayerCalculationMethod.isna,
-        );
+        expect(prayerService.calculationMethod, PrayerCalculationMethod.isna);
       });
 
       test('should support all calculation methods', () {
@@ -208,29 +205,35 @@ void main() {
 
       test('should return all prayers list', () {
         final fajr = PrayerTimeData(
-            name: 'fajr',
-            nameArabic: 'الفجر',
-            time: DateTime(2024, 3, 15, 5, 0));
+          name: 'fajr',
+          nameArabic: 'الفجر',
+          time: DateTime(2024, 3, 15, 5, 0),
+        );
         final sunrise = PrayerTimeData(
-            name: 'sunrise',
-            nameArabic: 'الشروق',
-            time: DateTime(2024, 3, 15, 6, 15));
+          name: 'sunrise',
+          nameArabic: 'الشروق',
+          time: DateTime(2024, 3, 15, 6, 15),
+        );
         final dhuhr = PrayerTimeData(
-            name: 'dhuhr',
-            nameArabic: 'الظهر',
-            time: DateTime(2024, 3, 15, 12, 15));
+          name: 'dhuhr',
+          nameArabic: 'الظهر',
+          time: DateTime(2024, 3, 15, 12, 15),
+        );
         final asr = PrayerTimeData(
-            name: 'asr',
-            nameArabic: 'العصر',
-            time: DateTime(2024, 3, 15, 15, 30));
+          name: 'asr',
+          nameArabic: 'العصر',
+          time: DateTime(2024, 3, 15, 15, 30),
+        );
         final maghrib = PrayerTimeData(
-            name: 'maghrib',
-            nameArabic: 'المغرب',
-            time: DateTime(2024, 3, 15, 18, 15));
+          name: 'maghrib',
+          nameArabic: 'المغرب',
+          time: DateTime(2024, 3, 15, 18, 15),
+        );
         final isha = PrayerTimeData(
-            name: 'isha',
-            nameArabic: 'العشاء',
-            time: DateTime(2024, 3, 15, 19, 45));
+          name: 'isha',
+          nameArabic: 'العشاء',
+          time: DateTime(2024, 3, 15, 19, 45),
+        );
 
         final daily = DailyPrayerTimes(
           fajr: fajr,
@@ -259,29 +262,35 @@ void main() {
 
       test('should return only obligatory prayers', () {
         final fajr = PrayerTimeData(
-            name: 'fajr',
-            nameArabic: 'الفجر',
-            time: DateTime(2024, 3, 15, 5, 0));
+          name: 'fajr',
+          nameArabic: 'الفجر',
+          time: DateTime(2024, 3, 15, 5, 0),
+        );
         final sunrise = PrayerTimeData(
-            name: 'sunrise',
-            nameArabic: 'الشروق',
-            time: DateTime(2024, 3, 15, 6, 15));
+          name: 'sunrise',
+          nameArabic: 'الشروق',
+          time: DateTime(2024, 3, 15, 6, 15),
+        );
         final dhuhr = PrayerTimeData(
-            name: 'dhuhr',
-            nameArabic: 'الظهر',
-            time: DateTime(2024, 3, 15, 12, 15));
+          name: 'dhuhr',
+          nameArabic: 'الظهر',
+          time: DateTime(2024, 3, 15, 12, 15),
+        );
         final asr = PrayerTimeData(
-            name: 'asr',
-            nameArabic: 'العصر',
-            time: DateTime(2024, 3, 15, 15, 30));
+          name: 'asr',
+          nameArabic: 'العصر',
+          time: DateTime(2024, 3, 15, 15, 30),
+        );
         final maghrib = PrayerTimeData(
-            name: 'maghrib',
-            nameArabic: 'المغرب',
-            time: DateTime(2024, 3, 15, 18, 15));
+          name: 'maghrib',
+          nameArabic: 'المغرب',
+          time: DateTime(2024, 3, 15, 18, 15),
+        );
         final isha = PrayerTimeData(
-            name: 'isha',
-            nameArabic: 'العشاء',
-            time: DateTime(2024, 3, 15, 19, 45));
+          name: 'isha',
+          nameArabic: 'العشاء',
+          time: DateTime(2024, 3, 15, 19, 45),
+        );
 
         final daily = DailyPrayerTimes(
           fajr: fajr,
@@ -299,37 +308,44 @@ void main() {
           longitude: 39.8262,
         );
 
-        final obligatoryNames =
-            daily.obligatoryPrayers.map((p) => p.name).toList();
+        final obligatoryNames = daily.obligatoryPrayers
+            .map((p) => p.name)
+            .toList();
         expect(obligatoryNames, isNot(contains('sunrise')));
         expect(obligatoryNames.length, 5);
       });
 
       test('should have latitude and longitude', () {
         final fajr = PrayerTimeData(
-            name: 'fajr',
-            nameArabic: 'الفجر',
-            time: DateTime(2024, 3, 15, 5, 0));
+          name: 'fajr',
+          nameArabic: 'الفجر',
+          time: DateTime(2024, 3, 15, 5, 0),
+        );
         final sunrise = PrayerTimeData(
-            name: 'sunrise',
-            nameArabic: 'الشروق',
-            time: DateTime(2024, 3, 15, 6, 15));
+          name: 'sunrise',
+          nameArabic: 'الشروق',
+          time: DateTime(2024, 3, 15, 6, 15),
+        );
         final dhuhr = PrayerTimeData(
-            name: 'dhuhr',
-            nameArabic: 'الظهر',
-            time: DateTime(2024, 3, 15, 12, 15));
+          name: 'dhuhr',
+          nameArabic: 'الظهر',
+          time: DateTime(2024, 3, 15, 12, 15),
+        );
         final asr = PrayerTimeData(
-            name: 'asr',
-            nameArabic: 'العصر',
-            time: DateTime(2024, 3, 15, 15, 30));
+          name: 'asr',
+          nameArabic: 'العصر',
+          time: DateTime(2024, 3, 15, 15, 30),
+        );
         final maghrib = PrayerTimeData(
-            name: 'maghrib',
-            nameArabic: 'المغرب',
-            time: DateTime(2024, 3, 15, 18, 15));
+          name: 'maghrib',
+          nameArabic: 'المغرب',
+          time: DateTime(2024, 3, 15, 18, 15),
+        );
         final isha = PrayerTimeData(
-            name: 'isha',
-            nameArabic: 'العشاء',
-            time: DateTime(2024, 3, 15, 19, 45));
+          name: 'isha',
+          nameArabic: 'العشاء',
+          time: DateTime(2024, 3, 15, 19, 45),
+        );
 
         final daily = DailyPrayerTimes(
           fajr: fajr,

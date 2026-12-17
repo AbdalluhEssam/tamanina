@@ -44,8 +44,10 @@ void main() {
         );
 
         // When: Copy with isNext = true
-        final modified =
-            original.copyWith(isNext: true, timeUntil: Duration(minutes: 30));
+        final modified = original.copyWith(
+          isNext: true,
+          timeUntil: Duration(minutes: 30),
+        );
 
         // Then: Should have modified values
         expect(modified.isNext, isTrue);
@@ -60,29 +62,35 @@ void main() {
         // Given: All prayer times for a day
         final prayers = DailyPrayerTimes(
           fajr: PrayerTimeData(
-              name: 'fajr',
-              nameArabic: 'الفجر',
-              time: DateTime(2024, 3, 15, 5, 0)),
+            name: 'fajr',
+            nameArabic: 'الفجر',
+            time: DateTime(2024, 3, 15, 5, 0),
+          ),
           sunrise: PrayerTimeData(
-              name: 'sunrise',
-              nameArabic: 'الشروق',
-              time: DateTime(2024, 3, 15, 6, 15)),
+            name: 'sunrise',
+            nameArabic: 'الشروق',
+            time: DateTime(2024, 3, 15, 6, 15),
+          ),
           dhuhr: PrayerTimeData(
-              name: 'dhuhr',
-              nameArabic: 'الظهر',
-              time: DateTime(2024, 3, 15, 12, 30)),
+            name: 'dhuhr',
+            nameArabic: 'الظهر',
+            time: DateTime(2024, 3, 15, 12, 30),
+          ),
           asr: PrayerTimeData(
-              name: 'asr',
-              nameArabic: 'العصر',
-              time: DateTime(2024, 3, 15, 15, 45)),
+            name: 'asr',
+            nameArabic: 'العصر',
+            time: DateTime(2024, 3, 15, 15, 45),
+          ),
           maghrib: PrayerTimeData(
-              name: 'maghrib',
-              nameArabic: 'المغرب',
-              time: DateTime(2024, 3, 15, 18, 30)),
+            name: 'maghrib',
+            nameArabic: 'المغرب',
+            time: DateTime(2024, 3, 15, 18, 30),
+          ),
           isha: PrayerTimeData(
-              name: 'isha',
-              nameArabic: 'العشاء',
-              time: DateTime(2024, 3, 15, 20, 0)),
+            name: 'isha',
+            nameArabic: 'العشاء',
+            time: DateTime(2024, 3, 15, 20, 0),
+          ),
           date: DateTime(2024, 3, 15),
           hijriDate: '5 رمضان 1445',
           gregorianDate: '15 مارس 2024',
@@ -95,7 +103,9 @@ void main() {
         // Then: All prayers should be accessible
         expect(prayers.allPrayers.length, equals(6)); // Including sunrise
         expect(
-            prayers.obligatoryPrayers.length, equals(5)); // Excluding sunrise
+          prayers.obligatoryPrayers.length,
+          equals(5),
+        ); // Excluding sunrise
         expect(prayers.fajr.nameArabic, equals('الفجر'));
         expect(prayers.isha.nameArabic, equals('العشاء'));
         expect(prayers.cityName, equals('مكة المكرمة'));
@@ -105,29 +115,35 @@ void main() {
         // Given: Daily prayer times
         final prayers = DailyPrayerTimes(
           fajr: PrayerTimeData(
-              name: 'fajr',
-              nameArabic: 'الفجر',
-              time: DateTime(2024, 3, 15, 5, 0)),
+            name: 'fajr',
+            nameArabic: 'الفجر',
+            time: DateTime(2024, 3, 15, 5, 0),
+          ),
           sunrise: PrayerTimeData(
-              name: 'sunrise',
-              nameArabic: 'الشروق',
-              time: DateTime(2024, 3, 15, 6, 15)),
+            name: 'sunrise',
+            nameArabic: 'الشروق',
+            time: DateTime(2024, 3, 15, 6, 15),
+          ),
           dhuhr: PrayerTimeData(
-              name: 'dhuhr',
-              nameArabic: 'الظهر',
-              time: DateTime(2024, 3, 15, 12, 30)),
+            name: 'dhuhr',
+            nameArabic: 'الظهر',
+            time: DateTime(2024, 3, 15, 12, 30),
+          ),
           asr: PrayerTimeData(
-              name: 'asr',
-              nameArabic: 'العصر',
-              time: DateTime(2024, 3, 15, 15, 45)),
+            name: 'asr',
+            nameArabic: 'العصر',
+            time: DateTime(2024, 3, 15, 15, 45),
+          ),
           maghrib: PrayerTimeData(
-              name: 'maghrib',
-              nameArabic: 'المغرب',
-              time: DateTime(2024, 3, 15, 18, 30)),
+            name: 'maghrib',
+            nameArabic: 'المغرب',
+            time: DateTime(2024, 3, 15, 18, 30),
+          ),
           isha: PrayerTimeData(
-              name: 'isha',
-              nameArabic: 'العشاء',
-              time: DateTime(2024, 3, 15, 20, 0)),
+            name: 'isha',
+            nameArabic: 'العشاء',
+            time: DateTime(2024, 3, 15, 20, 0),
+          ),
           date: DateTime(2024, 3, 15),
           hijriDate: '5 رمضان 1445',
           gregorianDate: '15 مارس 2024',
@@ -164,29 +180,35 @@ void main() {
         // Given: Daily prayer times
         final prayers = DailyPrayerTimes(
           fajr: PrayerTimeData(
-              name: 'fajr',
-              nameArabic: 'الفجر',
-              time: DateTime(2024, 3, 15, 5, 0)),
+            name: 'fajr',
+            nameArabic: 'الفجر',
+            time: DateTime(2024, 3, 15, 5, 0),
+          ),
           sunrise: PrayerTimeData(
-              name: 'sunrise',
-              nameArabic: 'الشروق',
-              time: DateTime(2024, 3, 15, 6, 15)),
+            name: 'sunrise',
+            nameArabic: 'الشروق',
+            time: DateTime(2024, 3, 15, 6, 15),
+          ),
           dhuhr: PrayerTimeData(
-              name: 'dhuhr',
-              nameArabic: 'الظهر',
-              time: DateTime(2024, 3, 15, 12, 30)),
+            name: 'dhuhr',
+            nameArabic: 'الظهر',
+            time: DateTime(2024, 3, 15, 12, 30),
+          ),
           asr: PrayerTimeData(
-              name: 'asr',
-              nameArabic: 'العصر',
-              time: DateTime(2024, 3, 15, 15, 45)),
+            name: 'asr',
+            nameArabic: 'العصر',
+            time: DateTime(2024, 3, 15, 15, 45),
+          ),
           maghrib: PrayerTimeData(
-              name: 'maghrib',
-              nameArabic: 'المغرب',
-              time: DateTime(2024, 3, 15, 18, 30)),
+            name: 'maghrib',
+            nameArabic: 'المغرب',
+            time: DateTime(2024, 3, 15, 18, 30),
+          ),
           isha: PrayerTimeData(
-              name: 'isha',
-              nameArabic: 'العشاء',
-              time: DateTime(2024, 3, 15, 20, 0)),
+            name: 'isha',
+            nameArabic: 'العشاء',
+            time: DateTime(2024, 3, 15, 20, 0),
+          ),
           date: DateTime(2024, 3, 15),
           hijriDate: '5 رمضان 1445',
           gregorianDate: '15 مارس 2024',
@@ -224,29 +246,35 @@ void main() {
         final now = DateTime(2024, 3, 15, 13, 0); // 1:00 PM
         final prayers = DailyPrayerTimes(
           fajr: PrayerTimeData(
-              name: 'fajr',
-              nameArabic: 'الفجر',
-              time: DateTime(2024, 3, 15, 5, 0)),
+            name: 'fajr',
+            nameArabic: 'الفجر',
+            time: DateTime(2024, 3, 15, 5, 0),
+          ),
           sunrise: PrayerTimeData(
-              name: 'sunrise',
-              nameArabic: 'الشروق',
-              time: DateTime(2024, 3, 15, 6, 15)),
+            name: 'sunrise',
+            nameArabic: 'الشروق',
+            time: DateTime(2024, 3, 15, 6, 15),
+          ),
           dhuhr: PrayerTimeData(
-              name: 'dhuhr',
-              nameArabic: 'الظهر',
-              time: DateTime(2024, 3, 15, 12, 30)),
+            name: 'dhuhr',
+            nameArabic: 'الظهر',
+            time: DateTime(2024, 3, 15, 12, 30),
+          ),
           asr: PrayerTimeData(
-              name: 'asr',
-              nameArabic: 'العصر',
-              time: DateTime(2024, 3, 15, 15, 45)),
+            name: 'asr',
+            nameArabic: 'العصر',
+            time: DateTime(2024, 3, 15, 15, 45),
+          ),
           maghrib: PrayerTimeData(
-              name: 'maghrib',
-              nameArabic: 'المغرب',
-              time: DateTime(2024, 3, 15, 18, 30)),
+            name: 'maghrib',
+            nameArabic: 'المغرب',
+            time: DateTime(2024, 3, 15, 18, 30),
+          ),
           isha: PrayerTimeData(
-              name: 'isha',
-              nameArabic: 'العشاء',
-              time: DateTime(2024, 3, 15, 20, 0)),
+            name: 'isha',
+            nameArabic: 'العشاء',
+            time: DateTime(2024, 3, 15, 20, 0),
+          ),
           date: DateTime(2024, 3, 15),
           hijriDate: '5 رمضان 1445',
           gregorianDate: '15 مارس 2024',
@@ -273,14 +301,22 @@ void main() {
       test('should have all calculation methods defined', () {
         // Then: All methods should be available
         expect(PrayerCalculationMethod.values.length, greaterThanOrEqualTo(10));
-        expect(PrayerCalculationMethod.values,
-            contains(PrayerCalculationMethod.ummAlQura));
-        expect(PrayerCalculationMethod.values,
-            contains(PrayerCalculationMethod.muslimWorldLeague));
-        expect(PrayerCalculationMethod.values,
-            contains(PrayerCalculationMethod.egyptian));
-        expect(PrayerCalculationMethod.values,
-            contains(PrayerCalculationMethod.isna));
+        expect(
+          PrayerCalculationMethod.values,
+          contains(PrayerCalculationMethod.ummAlQura),
+        );
+        expect(
+          PrayerCalculationMethod.values,
+          contains(PrayerCalculationMethod.muslimWorldLeague),
+        );
+        expect(
+          PrayerCalculationMethod.values,
+          contains(PrayerCalculationMethod.egyptian),
+        );
+        expect(
+          PrayerCalculationMethod.values,
+          contains(PrayerCalculationMethod.isna),
+        );
       });
 
       test('should have both madhab options', () {
@@ -303,29 +339,35 @@ void main() {
           // Simulate slightly varying prayer times (in reality, they'd come from calculation)
           final prayers = DailyPrayerTimes(
             fajr: PrayerTimeData(
-                name: 'fajr',
-                nameArabic: 'الفجر',
-                time: DateTime(date.year, date.month, date.day, 5, 0 + i)),
+              name: 'fajr',
+              nameArabic: 'الفجر',
+              time: DateTime(date.year, date.month, date.day, 5, 0 + i),
+            ),
             sunrise: PrayerTimeData(
-                name: 'sunrise',
-                nameArabic: 'الشروق',
-                time: DateTime(date.year, date.month, date.day, 6, 15 + i)),
+              name: 'sunrise',
+              nameArabic: 'الشروق',
+              time: DateTime(date.year, date.month, date.day, 6, 15 + i),
+            ),
             dhuhr: PrayerTimeData(
-                name: 'dhuhr',
-                nameArabic: 'الظهر',
-                time: DateTime(date.year, date.month, date.day, 12, 30)),
+              name: 'dhuhr',
+              nameArabic: 'الظهر',
+              time: DateTime(date.year, date.month, date.day, 12, 30),
+            ),
             asr: PrayerTimeData(
-                name: 'asr',
-                nameArabic: 'العصر',
-                time: DateTime(date.year, date.month, date.day, 15, 45 - i)),
+              name: 'asr',
+              nameArabic: 'العصر',
+              time: DateTime(date.year, date.month, date.day, 15, 45 - i),
+            ),
             maghrib: PrayerTimeData(
-                name: 'maghrib',
-                nameArabic: 'المغرب',
-                time: DateTime(date.year, date.month, date.day, 18, 30 + i)),
+              name: 'maghrib',
+              nameArabic: 'المغرب',
+              time: DateTime(date.year, date.month, date.day, 18, 30 + i),
+            ),
             isha: PrayerTimeData(
-                name: 'isha',
-                nameArabic: 'العشاء',
-                time: DateTime(date.year, date.month, date.day, 20, 0)),
+              name: 'isha',
+              nameArabic: 'العشاء',
+              time: DateTime(date.year, date.month, date.day, 20, 0),
+            ),
             date: date,
             hijriDate: '${5 + i} رمضان 1445',
             gregorianDate: '${15 + i} مارس 2024',

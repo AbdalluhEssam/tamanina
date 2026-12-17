@@ -72,35 +72,21 @@ class AppUpdateService {
             'itunes.apple.com',
           }.contains(link.host);
       if (status.canUpdate && hasStoreLink) {
-        final accepted = await showAdaptiveDialog<bool>(
-          context: context,
-          barrierDismissible: true,
-          builder: (dialogContext) => AlertDialog.adaptive(
-            title: Text(
-              appText(
-                context,
-                'تحديث جديد لطمأنينة',
-                'Tamanina update available',
-              ),
-            ),
-            content: Text(
-              appText(
-                context,
-                'تقدر تنزّل الإصدار ${status.storeVersion} من المتجر.',
-                'Version ${status.storeVersion} is available in the store.',
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: Text(appText(context, 'لاحقًا', 'Later')),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: Text(appText(context, 'افتح المتجر', 'Open store')),
-              ),
-            ],
+        final accepted = await showAppPrompt(
+          context,
+          icon: Icons.system_update_alt_rounded,
+          title: appText(
+            context,
+            'تحديث طمأنينة متاح',
+            'A Tamanina update is available',
           ),
+          body: appText(
+            context,
+            'الإصدار ${status.storeVersion} متاح للتنزيل من المتجر.',
+            'Version ${status.storeVersion} is ready to download from the store.',
+          ),
+          action: appText(context, 'افتح المتجر', 'Open store'),
+          cancel: appText(context, 'لاحقًا', 'Later'),
         );
         if (accepted == true && context.mounted) {
           final opened = await launchUrl(

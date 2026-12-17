@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../cubit/onboarding_cubit.dart';
 import '../cubit/onboarding_state.dart';
@@ -82,7 +83,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         }
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
+        value: AppTheme.systemBars(Brightness.dark, JourneyColors.background),
         child: PopScope(
           canPop: page == 0 && !_saving,
           onPopInvokedWithResult: (didPop, _) {
