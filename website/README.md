@@ -22,6 +22,7 @@ window.TAMANINA_SITE_CONFIG = {
   effectiveDateAr: '31 ديسمبر 2026',
   effectiveDateEn: 'December 31, 2026',
   appVersion: '1.1.0',
+  released: false, // اجعلها true بعد نزول الإصدار في المتجرين لإخفاء الملاحظة من الرئيسية
   appStoreUrl: 'https://apps.apple.com/us/app/%D8%B7%D9%85%D8%A3%D9%86%D9%8A%D9%86%D8%A9-tamanina/id6838930234',
   googlePlayUrl: 'https://play.google.com/store/apps/details?id=com.abdalluh.tamanina',
 };

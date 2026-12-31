@@ -4,33 +4,54 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>طمأنينة · القرآن والأذكار ومواقيت الصلاة</title>
-  <meta name="description" content="تطبيق طمأنينة — اقرأ القرآن دون إنترنت وتابع مواقيت الصلاة والأذكار اليومية في مكان واحد." />
+  <meta name="description" content="طمأنينة: مصحف كامل دون إنترنت مع التفسير، ومواقيت الصلاة والأذان، وأذكار بمصادرها، ورفيق رمضان. مجاني، بلا إعلانات ولا حساب." />
+  <link rel="canonical" href="https://abdalluh-essam.com/tamanina/" />
+  <meta name="theme-color" content="#092A23" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:site_name" content="طمأنينة · Tamanina" />
+  <meta property="og:title" content="طمأنينة · القرآن والأذكار ومواقيت الصلاة" />
+  <meta property="og:description" content="رفيقك اليومي للقرآن والصلاة والذكر. مجاني، بلا إعلانات ولا حساب." />
+  <meta property="og:url" content="https://abdalluh-essam.com/tamanina/" />
+  <meta property="og:image" content="https://abdalluh-essam.com/tamanina/assets/images/share.jpg" />
+  <meta property="og:image:width" content="1024" />
+  <meta property="og:image:height" content="500" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="./assets/images/logo.png" />
   <link rel="apple-touch-icon" href="./assets/images/logo.png" />
-  <link rel="stylesheet" href="./assets/styles.css?v=1.0.2" />
+  <link rel="preload" href="./assets/fonts/cairo-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/reemkufi-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./assets/styles.css?v=1.1.0-3" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "طمأنينة",
+    "alternateName": "Tamanina",
+    "operatingSystem": "Android 7.0+, iOS 15.0+",
+    "applicationCategory": "LifestyleApplication",
+    "inLanguage": ["ar", "en"],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "installUrl": [
+      "https://play.google.com/store/apps/details?id=com.abdalluh.tamanina",
+      "https://apps.apple.com/us/app/id6838930234"
+    ]
+  }
+  </script>
 </head>
 <body data-page="home" data-title-ar="طمأنينة · القرآن والأذكار ومواقيت الصلاة" data-title-en="Tamanina · Quran, Prayer Times & Adhkar">
   <header id="site-header"></header>
 
   <main class="container">
-    <section class="hero-panel">
+    <section class="hero-panel hero-home">
       <div class="hero-content">
-        <div class="hero-kicker">
-          <span data-lang="ar">رفيقك في رحلة الإيمان · الإصدار <span data-config="appVersion">1.1.0</span></span>
-          <span data-lang="en">Your companion in the journey of faith · v<span data-config="appVersion">1.1.0</span></span>
-        </div>
-
         <h1 class="hero-title">
-          <span data-lang="ar">طمأنينة — القرآن والأذكار ومواقيت الصلاة</span>
-          <span data-lang="en">Tamanina — Quran, Prayer Times &amp; Adhkar</span>
+          <span data-lang="ar">رفيقك للقرآن والصلاة والذكر</span>
+          <span data-lang="en">Your companion for Quran, prayer and dhikr</span>
         </h1>
-
-        <p class="hero-lead" data-lang="ar">
-          اقرأ المصحف الشريف كاملًا دون إنترنت، وتابع مواقيت الصلاة الدقيقة واتجاه القبلة، وحافظ على أذكار اليوم والسبحة والويدجت في تجربة هادئة تحترم خصوصيتك.
-        </p>
-        <p class="hero-lead" data-lang="en">
-          Read the full Quran offline, track locally calculated prayer times and Qibla direction, and keep up with daily adhkar, tasbeeh, and home-screen widgets in a calm, privacy-first app.
-        </p>
+        <p class="hero-lead" data-lang="ar">مصحف كامل بالتفسير دون إنترنت، ومواقيت الصلاة والأذان، وأذكار بمصادرها، ورفيق لشهر رمضان. مجاني، بلا إعلانات ولا حساب.</p>
+        <p class="hero-lead" data-lang="en">The full Quran with tafsir, offline. Prayer times and adhan, sourced adhkar, and a companion for Ramadan. Free, with no ads and no account.</p>
 
         <div class="store-actions" aria-label="Download Tamanina">
           <a class="store-btn store-btn-primary" data-store-link="ios" href="https://apps.apple.com/us/app/%D8%B7%D9%85%D8%A3%D9%86%D9%8A%D9%86%D8%A9-tamanina/id6838930234" target="_blank" rel="noopener noreferrer">
@@ -60,77 +81,192 @@
           </a>
         </div>
 
-        <div class="hero-actions">
-          <a class="btn-outline-hero" href="./privacy.html">
-            <span data-lang="ar">سياسة الخصوصية</span>
-            <span data-lang="en">Privacy Policy</span>
-          </a>
-          <a class="btn-outline-hero" href="./help.html">
-            <span data-lang="ar">المساعدة والدعم</span>
-            <span data-lang="en">Help &amp; Support</span>
-          </a>
-          <a class="btn-outline-hero" href="./terms.html">
-            <span data-lang="ar">شروط الاستخدام</span>
-            <span data-lang="en">Terms of Service</span>
-          </a>
-        </div>
+        <p class="release-note" data-upcoming>
+          <span data-lang="ar">تعرض هذه الصفحة الإصدار <span data-config="appVersion">1.1.0</span>، ويصل إلى المتجرين بعد انتهاء مراجعته.</span>
+          <span data-lang="en">This page shows version <span data-config="appVersion">1.1.0</span>, coming to both stores once it passes review.</span>
+        </p>
       </div>
+      <div class="phone"><img src="./assets/images/screen_home.webp" width="403" height="840" alt="الشاشة الرئيسية في طمأنينة: الصلاة القادمة ومواقيت اليوم" /></div>
     </section>
 
-    <section class="summary-grid" aria-label="Key pages and features">
-      <a class="summary-card" href="./privacy.html">
-        <div class="summary-icon" aria-hidden="true">🛡️</div>
-        <h3>
-          <span data-lang="ar">سياسة الخصوصية</span>
-          <span data-lang="en">Privacy Policy</span>
-        </h3>
-        <p data-lang="ar">توضيح كامل للبيانات المحلية، الموقع، تنبيهات Firebase، وحذف البيانات.</p>
-        <p data-lang="en">Full disclosure on local storage, location, Firebase alerts, and data deletion.</p>
-      </a>
-
-      <a class="summary-card" href="./help.html">
-        <div class="summary-icon" aria-hidden="true">💬</div>
-        <h3>
-          <span data-lang="ar">مركز المساعدة والدعم</span>
-          <span data-lang="en">Help &amp; Support</span>
-        </h3>
-        <p data-lang="ar">الأسئلة الشائعة لضبط الأذان، الويدجت، المصحف، والتواصل المباشر.</p>
-        <p data-lang="en">Guides for adhan setup, widgets, offline Quran, and direct email support.</p>
-      </a>
-
-      <a class="summary-card" href="./terms.html">
-        <div class="summary-icon" aria-hidden="true">📜</div>
-        <h3>
-          <span data-lang="ar">شروط الاستخدام</span>
-          <span data-lang="en">Terms of Service</span>
-        </h3>
-        <p data-lang="ar">الأحكام المنظمة للاستخدام وإسناد المصادر والخطوط والتراخيص.</p>
-        <p data-lang="en">Terms of use, content attributions, and open-font/asset licenses.</p>
-      </a>
-    </section>
-
-    <article class="panel">
-      <div class="panel-header">
-        <span class="section-num">✦</span>
+    <section class="showcase is-night" id="ramadan">
+      <div class="showcase-text">
         <h2>
-          <span data-lang="ar">عن تطبيق طمأنينة</span>
-          <span data-lang="en">About Tamanina</span>
+          <span data-lang="ar">رفيق رمضان</span>
+          <span data-lang="en">Ramadan companion</span>
         </h2>
+        <p data-lang="ar">يومك كله في شاشة واحدة، من السحور إلى القيام.</p>
+        <p data-lang="en">Your whole day on one screen, from suhoor to night prayer.</p>
+        <ul data-lang="ar">
+          <li>عدّاد للفجر والمغرب، وإمساكية تشاركها مع أهلك</li>
+          <li>أعمال اليوم، وسجل الصيام وأيام القضاء</li>
+          <li>العشر الأواخر، وتذكير بالسحور والدعاء قبل الإفطار</li>
+        </ul>
+        <ul data-lang="en">
+          <li>A countdown to Fajr and Maghrib, and a timetable to share</li>
+          <li>Daily deeds, a fasting log and the days you still owe</li>
+          <li>The last ten nights, with reminders for suhoor and dua before iftar</li>
+        </ul>
       </div>
-      <ul data-lang="ar">
-        <li><strong>المصحف الكامل دون إنترنت:</strong> 604 صفحة برواية حفص مع فهرس السور والأجزاء والبحث في الآيات والعلامات المرجعية، وإمكانية تنزيل التلاوات للاستماع لاحقًا.</li>
-        <li><strong>مواقيت الصلاة والقبلة:</strong> حساب محلي على جهازك عبر الموقع الجغرافي أو باختيار المدينة يدويًا، مع تنبيهات الأذان والأذكار وويدجت الشاشة الرئيسية.</li>
-        <li><strong>الخصوصية أولًا:</strong> يعمل بدون حساب، وبدون إعلانات أو تتبّع، مع مساعد محلي اختياري يعمل على جهازك.</li>
-      </ul>
-      <ul data-lang="en">
-        <li><strong>Full Offline Quran:</strong> All 604 Mushaf pages with surah/juz indexes, verse search, bookmarks, and optional recitation downloads for offline playback.</li>
-        <li><strong>Prayer Times &amp; Qibla:</strong> Locally calculated using your location or a manually selected city, with adhan/adhkar reminders and Home Screen widgets.</li>
-        <li><strong>Privacy First:</strong> Works without an account, ads, or tracking analytics, with an optional on-device assistant.</li>
-      </ul>
-    </article>
+      <div class="phone"><img src="./assets/images/screen_ramadan.webp" width="540" height="1108" alt="شاشة رفيق رمضان: الوقت الباقي على الإفطار وأعمال اليوم" loading="lazy" /></div>
+    </section>
+
+    <section class="showcase is-flipped" id="quran">
+      <div class="showcase-text">
+        <h2>
+          <span data-lang="ar">اقرأ وافهم</span>
+          <span data-lang="en">Read and understand</span>
+        </h2>
+        <p data-lang="ar">604 صفحات برواية حفص، تعمل كلها دون إنترنت.</p>
+        <p data-lang="en">All 604 pages in the Hafs reading, all offline.</p>
+        <ul data-lang="ar">
+          <li>اضغط مطوّلًا على أي آية لتقرأ معناها من التفسير الميسر</li>
+          <li>تفسير الصفحة كاملة، والبحث في الآيات</li>
+          <li>خطة ختمة توزّع وردك من جديد إذا فاتك يوم</li>
+        </ul>
+        <ul data-lang="en">
+          <li>Press and hold a verse to read its meaning</li>
+          <li>Tafsir for a whole page, and search in every verse</li>
+          <li>A khatma plan that spreads your pages again if you miss a day</li>
+        </ul>
+      </div>
+      <div class="phone"><img src="./assets/images/screen_tafsir.webp" width="540" height="968" alt="تفسير آية الكرسي في طمأنينة" loading="lazy" /></div>
+    </section>
+
+    <section class="showcase" id="prayer">
+      <div class="showcase-text">
+        <h2>
+          <span data-lang="ar">صلاتك في وقتها</span>
+          <span data-lang="en">Prayer on time</span>
+        </h2>
+        <p data-lang="ar">مواقيت تُحسب على جهازك، بطريقة الحساب التي تختارها.</p>
+        <p data-lang="en">Times worked out on your device, with the method you choose.</p>
+        <ul data-lang="ar">
+          <li>على أندرويد: الأذان كاملًا حتى والتطبيق مغلق، ومواقيت اليوم ثابتة في الإشعارات</li>
+          <li>على آيفون: تنبيه بصوت الأذان، تضغطه فتسمع الأذان كاملًا، ومواقيت على شاشة القفل</li>
+          <li>سؤال لطيف بعد كل صلاة: في جماعة، أم منفردًا؟</li>
+        </ul>
+        <ul data-lang="en">
+          <li>On Android: the whole adhan with the app closed, and today’s times kept in your notifications</li>
+          <li>On iPhone: an alert with the adhan’s voice that opens the whole adhan, and times on the Lock Screen</li>
+          <li>A gentle question after each prayer: in congregation, or alone?</li>
+        </ul>
+      </div>
+      <div class="phone"><img src="./assets/images/screen_checkin.webp" width="540" height="781" alt="سؤال طمأنينة: هل أدّيت صلاة الفجر؟" loading="lazy" /></div>
+    </section>
+
+    <section class="showcase is-flipped" id="streak">
+      <div class="showcase-text">
+        <h2>
+          <span data-lang="ar">ثباتك يومًا بعد يوم</span>
+          <span data-lang="en">Steady, day after day</span>
+        </h2>
+        <p data-lang="ar">عبادة واحدة في اليوم تُبقي نورك مضيئًا.</p>
+        <p data-lang="en">One act of worship a day keeps your light on.</p>
+        <ul data-lang="ar">
+          <li>أيامك المتتالية ومحطتك التالية، في التطبيق وعلى شاشتك الرئيسية</li>
+          <li>أيام العذر الشرعي لا تقطع ثباتك</li>
+        </ul>
+        <ul data-lang="en">
+          <li>Your days in a row and your next milestone, in the app and on your Home Screen</li>
+          <li>Days when you are excused do not break it</li>
+        </ul>
+      </div>
+      <div class="phone"><img src="./assets/images/screen_streak.webp" width="540" height="1108" alt="شاشة ثباتي: 95 يومًا من الثبات" loading="lazy" /></div>
+    </section>
+
+    <section class="features" aria-label="المزيد من المزايا">
+      <div class="feature">
+        <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+        <h3>
+          <span data-lang="ar">اختبر حفظك</span>
+          <span data-lang="en">Test your memorisation</span>
+        </h3>
+        <p data-lang="ar">سمّع الصفحة بصوتك، فيظهر الخطأ بالأحمر ومعه القراءة الصحيحة.</p>
+        <p data-lang="en">Recite a page aloud. Mistakes turn red, with the right reading beside them.</p>
+      </div>
+      <div class="feature">
+        <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg></span>
+        <h3>
+          <span data-lang="ar">تلاوات كثيرة</span>
+          <span data-lang="en">Many recitations</span>
+        </h3>
+        <p data-lang="ar">26 اختيارًا للتلاوة، تستمع إليها مباشرة أو تنزّلها.</p>
+        <p data-lang="en">26 recitations to stream or download.</p>
+      </div>
+      <div class="feature">
+        <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></span>
+        <h3>
+          <span data-lang="ar">أذكار بمصادرها</span>
+          <span data-lang="en">Sourced adhkar</span>
+        </h3>
+        <p data-lang="ar">ثماني مجموعات، ومع كل ذكر آيته أو حديثه ودرجته.</p>
+        <p data-lang="en">Eight collections, each dhikr with its verse or its graded narration.</p>
+      </div>
+      <div class="feature">
+        <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span>
+        <h3>
+          <span data-lang="ar">التقويم الهجري</span>
+          <span data-lang="en">Hijri calendar</span>
+        </h3>
+        <p data-lang="ar">المناسبات وأيام صيام التطوع، مع تذكير في الليلة السابقة.</p>
+        <p data-lang="en">Occasions and voluntary fasts, with a reminder the evening before.</p>
+      </div>
+      <div class="feature">
+        <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 15.5 7-7"/><circle cx="9" cy="9.2" r="1.2"/><circle cx="15" cy="14.8" r="1.2"/></svg></span>
+        <h3>
+          <span data-lang="ar">حاسبة الزكاة</span>
+          <span data-lang="en">Zakat calculator</span>
+        </h3>
+        <p data-lang="ar">اكتب ما تملك وسعر الذهب اليوم، ولا يُحفظ منه شيء.</p>
+        <p data-lang="en">Enter what you own and today’s gold price. Nothing is stored.</p>
+      </div>
+      <div class="feature">
+        <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="16" height="7" rx="1.8"/></svg></span>
+        <h3>
+          <span data-lang="ar">ويدجتس مفيدة</span>
+          <span data-lang="en">Useful widgets</span>
+        </h3>
+        <p data-lang="ar">الصلاة القادمة، ولحظة ذكر، والتسبيح، وثباتك اليومي.</p>
+        <p data-lang="en">Next prayer, a moment of dhikr, tasbeeh and your streak.</p>
+      </div>
+      <div class="feature">
+        <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span>
+        <h3>
+          <span data-lang="ar">القبلة</span>
+          <span data-lang="en">Qibla</span>
+        </h3>
+        <p data-lang="ar">اتجاه القبلة يُحسب على جهازك من موقعك.</p>
+        <p data-lang="en">The direction of the Qibla, worked out on your device.</p>
+      </div>
+      <div class="feature">
+        <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <h3>
+          <span data-lang="ar">خصوصيتك محفوظة</span>
+          <span data-lang="en">Private by design</span>
+        </h3>
+        <p data-lang="ar">بلا حساب ولا إعلانات ولا تتبّع، وسجل عبادتك يبقى على جهازك.</p>
+        <p data-lang="en">No account, ads or tracking. Your worship log stays on your device.</p>
+      </div>
+    </section>
+
+    <section class="links-row" aria-label="صفحات مهمة">
+      <a href="./help.html">
+        <span data-lang="ar">المساعدة والدعم</span>
+        <span data-lang="en">Help &amp; Support</span>
+      </a>
+      <a href="./privacy.html">
+        <span data-lang="ar">سياسة الخصوصية</span>
+        <span data-lang="en">Privacy Policy</span>
+      </a>
+      <a href="./terms.html">
+        <span data-lang="ar">شروط الاستخدام</span>
+        <span data-lang="en">Terms of Service</span>
+      </a>
+    </section>
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="./assets/app.js?v=1.0.2"></script>
+  <script src="./assets/app.js?v=1.1.0-3"></script>
 </body>
 </html>
