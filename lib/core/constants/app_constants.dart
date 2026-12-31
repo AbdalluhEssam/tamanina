@@ -72,10 +72,12 @@ class AppRoutes {
   static const String azkar = '/azkar';
   static const String morningAdhkar = '/azkar/morning';
   static const String eveningAdhkar = '/azkar/evening';
+  static const String postPrayerAdhkar = '/azkar/after-prayer';
   static const String quran = '/quran';
   static const String sebha = '/sebha';
   static const String qibla = '/qibla';
   static const String statistics = '/statistics';
+  static const String streak = '/streak';
   static const String settings = '/settings';
   static const String chatbot = '/chatbot';
   static const String privacyPolicy = '/privacy-policy';
@@ -84,7 +86,11 @@ class AppRoutes {
   static const String mushafReader = '/mushaf-reader';
   static const String alKahfReader = '/mushaf-reader/al-kahf';
   static const String hifz = '/hifz';
+  static const String tafsir = '/tafsir';
+  static const String khatma = '/khatma';
   static const String ramadan = '/ramadan';
+  static const String calendar = '/calendar';
+  static const String zakat = '/zakat';
   static const String adhan = '/adhan';
 }
 

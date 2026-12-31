@@ -51,7 +51,10 @@ class AdhanPlaybackService : Service() {
     }
     private val onFocusChange = AudioManager.OnAudioFocusChangeListener { change ->
         when (change) {
-            AudioManager.AUDIOFOCUS_LOSS -> stopSelf()
+            // Another app opening takes focus for good, and that used to cut the adhan
+            // after its first words. Like an alarm it goes on until it ends or the
+            // user stops it; calls send a transient loss and still pause it.
+            AudioManager.AUDIOFOCUS_LOSS -> AdhanLog.record(this, "service: another app took audio focus")
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> if (pausePlayback()) {
                 interruptedAt = SystemClock.elapsedRealtime()
             }
@@ -278,7 +281,10 @@ class AdhanPlaybackService : Service() {
         private const val MAX_PAUSE_MS = 10 * 60_000L
         private const val PLAYBACK_ID = 22000
         private const val PLAYBACK_CHANNEL = "tamanina_adhan_playback"
-        private const val FALLBACK_CHANNEL = "tamanina_adhan_fallback_alarm"
+        private const val FALLBACK_CHANNEL = "tamanina_adhan_fallback_full"
+
+        /** Played only the first 21 seconds. A channel's sound cannot be changed. */
+        private const val OLD_FALLBACK_CHANNEL = "tamanina_adhan_fallback_alarm"
         internal const val EXTRA_ALARM_LAUNCH = "adhanAlarmLaunch"
         @Volatile private var active: MediaPlayer? = null
         @Volatile private var instance: AdhanPlaybackService? = null
@@ -392,8 +398,8 @@ class AdhanPlaybackService : Service() {
                 .getStreamVolume(AudioManager.STREAM_ALARM) > 0
 
         /**
-         * Posts the prayer-time notification. With [withSound] it plays the short
-         * adhan clip on the alarm stream, for when the service could not play.
+         * Posts the prayer-time notification. With [withSound] it plays the whole
+         * bundled adhan on the alarm stream, for when the service could not play.
          */
         internal fun showAlert(context: Context, event: AdhanAlarm, withSound: Boolean) {
             val manager = context.getSystemService(NotificationManager::class.java)
@@ -437,9 +443,10 @@ class AdhanPlaybackService : Service() {
                 )
                 if (withSound) {
                     channel.setSound(
-                        Uri.parse("android.resource://${context.packageName}/${R.raw.adhan_alert}"),
+                        Uri.parse("android.resource://${context.packageName}/${R.raw.adhan_full}"),
                         attributes,
                     )
+                    manager.deleteNotificationChannel(OLD_FALLBACK_CHANNEL)
                     channel.enableVibration(true)
                 } else {
                     channel.setSound(null, null)

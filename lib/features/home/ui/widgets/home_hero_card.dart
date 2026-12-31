@@ -17,6 +17,7 @@ class HomeHeroCard extends StatelessWidget {
     this.loading = false,
     this.onChangeCity,
     this.onOpenPrayerTimes,
+    this.onOpenCalendar,
     this.onPrayerReached,
   });
 
@@ -25,6 +26,7 @@ class HomeHeroCard extends StatelessWidget {
   final bool loading;
   final VoidCallback? onChangeCity;
   final VoidCallback? onOpenPrayerTimes;
+  final VoidCallback? onOpenCalendar;
   final VoidCallback? onPrayerReached;
 
   @override
@@ -39,26 +41,30 @@ class HomeHeroCard extends StatelessWidget {
     final hasCity = city.isNotEmpty;
     final hijri = schedule?.hijriDate;
 
-    final dateLabels = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (hijri != null && hijri.isNotEmpty)
+    final dateLabels = InkWell(
+      onTap: onOpenCalendar,
+      borderRadius: BorderRadius.circular(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (hijri != null && hijri.isNotEmpty)
+            Text(
+              hijri,
+              style: theme.bodyMedium?.copyWith(
+                color: HomePalette.ivory,
+                fontWeight: FontWeight.w700,
+                height: 1.3,
+              ),
+            ),
           Text(
-            hijri,
-            style: theme.bodyMedium?.copyWith(
-              color: HomePalette.ivory,
-              fontWeight: FontWeight.w700,
-              height: 1.3,
+            day,
+            style: theme.bodySmall?.copyWith(
+              color: HomePalette.mist,
+              height: 1.4,
             ),
           ),
-        Text(
-          day,
-          style: theme.bodySmall?.copyWith(
-            color: HomePalette.mist,
-            height: 1.4,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
     final cityAction = TextButton.icon(
       onPressed: onChangeCity,

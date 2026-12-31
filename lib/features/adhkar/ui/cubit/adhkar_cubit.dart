@@ -1,44 +1,62 @@
 import 'dart:convert';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../core/content/hadith_library.dart';
 import '../../data/models/adhkar_model.dart';
 
 part 'adhkar_state.dart';
 
-enum AdhkarCategory { morning, evening, sleep, postPrayer, misc }
+/// The collections of adhkar. Their order is not stored, but their names are:
+/// favourites and the day's counts are kept under them.
+enum AdhkarCategory {
+  morning('morning'),
+  evening('evening'),
+  sleep('sleep'),
+  postPrayer('post_prayer'),
+  misc('misc'),
+  situations('situations'),
+  prayer('prayer'),
+  quran('quran');
+
+  const AdhkarCategory(this._file);
+
+  final String _file;
+
+  String get asset => 'assets/data/adhkar/${_file}_adhkar.json';
+
+  /// Whether the collection is said as a whole each day, so that its progress
+  /// is worth showing. The others are looked through for the dua one needs.
+  bool get isRoutine => index <= misc.index;
+}
 
 class AdhkarCubit extends Cubit<AdhkarState> {
-  final SharedPreferences _prefs;
-
   AdhkarCubit(this._prefs) : super(AdhkarInitial());
+
+  final SharedPreferences _prefs;
 
   Future<void> loadAdhkar(AdhkarCategory category) async {
     try {
       emit(AdhkarLoading());
-
-      final String fileName = _getFileName(category);
-      final String jsonString = await rootBundle.loadString(
-        'assets/data/adhkar/$fileName',
-      );
-      final List<dynamic> jsonList = json.decode(jsonString);
-
-      List<AdhkarModel> adhkarList = jsonList
-          .map((json) => AdhkarModel.fromJson(json))
-          .toList();
-
-      // Load favorites
-      final Set<int> favorites = _loadFavorites(category);
-      adhkarList = adhkarList.map((adhkar) {
-        return adhkar.copyWith(isFavorite: favorites.contains(adhkar.id));
-      }).toList();
+      final (source, _) = await (
+        rootBundle.loadString(category.asset),
+        // The cards show where each dhikr was narrated.
+        HadithLibrary.load(),
+      ).wait;
+      final favorites = _loadFavorites(category);
+      final adhkarList = [
+        for (final json in jsonDecode(source) as List)
+          AdhkarModel.fromJson(json as Map<String, dynamic>),
+      ].map((entry) => entry.withFavorite(favorites.contains(entry.id)));
 
       if (isClosed) return;
-      emit(AdhkarLoaded(adhkarList: adhkarList, category: category));
+      emit(AdhkarLoaded(adhkarList: adhkarList.toList(), category: category));
     } catch (e) {
       if (isClosed) return;
-      emit(AdhkarError(message: 'فشل تحميل الأذكار: ${e.toString()}'));
+      emit(AdhkarError(message: 'فشل تحميل الأذكار: $e'));
     }
   }
 
@@ -47,81 +65,37 @@ class AdhkarCubit extends Cubit<AdhkarState> {
     if (currentState is! AdhkarLoaded) return;
 
     try {
-      final Set<int> favorites = _loadFavorites(currentState.category);
-
-      if (favorites.contains(adhkarId)) {
-        favorites.remove(adhkarId);
-      } else {
-        favorites.add(adhkarId);
-      }
-
+      final favorites = _loadFavorites(currentState.category);
+      final isFavorite = favorites.add(adhkarId);
+      if (!isFavorite) favorites.remove(adhkarId);
       await _saveFavorites(currentState.category, favorites);
-
-      final updatedList = currentState.adhkarList.map((adhkar) {
-        if (adhkar.id == adhkarId) {
-          return adhkar.copyWith(isFavorite: !adhkar.isFavorite);
-        }
-        return adhkar;
-      }).toList();
 
       if (isClosed) return;
       emit(
-        AdhkarLoaded(adhkarList: updatedList, category: currentState.category),
+        AdhkarLoaded(
+          adhkarList: [
+            for (final entry in currentState.adhkarList)
+              entry.id == adhkarId ? entry.withFavorite(isFavorite) : entry,
+          ],
+          category: currentState.category,
+        ),
       );
     } catch (e) {
       if (isClosed) return;
-      emit(AdhkarError(message: 'فشل تحديث المفضلة: ${e.toString()}'));
-    }
-  }
-
-  String _getFileName(AdhkarCategory category) {
-    switch (category) {
-      case AdhkarCategory.morning:
-        return 'morning_adhkar.json';
-      case AdhkarCategory.evening:
-        return 'evening_adhkar.json';
-      case AdhkarCategory.sleep:
-        return 'sleep_adhkar.json';
-      case AdhkarCategory.postPrayer:
-        return 'post_prayer_adhkar.json';
-      case AdhkarCategory.misc:
-        return 'misc_adhkar.json';
+      emit(AdhkarError(message: 'فشل تحديث المفضلة: $e'));
     }
   }
 
   Set<int> _loadFavorites(AdhkarCategory category) {
-    final List<String>? favoritesString =
+    final stored =
         _prefs.getStringList('favorite_adhkar_${category.name}') ??
-        _prefs.getStringList('favorite_adhkar');
-    if (favoritesString == null) return {};
-    return favoritesString.map(int.tryParse).whereType<int>().toSet();
+        // Releases before the collections were separated kept one list.
+        (category.isRoutine ? _prefs.getStringList('favorite_adhkar') : null);
+    return {...?stored?.map(int.tryParse).whereType<int>()};
   }
 
-  Future<void> _saveFavorites(
-    AdhkarCategory category,
-    Set<int> favorites,
-  ) async {
-    final List<String> favoritesString = favorites
-        .map((id) => id.toString())
-        .toList();
-    await _prefs.setStringList(
-      'favorite_adhkar_${category.name}',
-      favoritesString,
-    );
-  }
-
-  String getCategoryTitle(AdhkarCategory category) {
-    switch (category) {
-      case AdhkarCategory.morning:
-        return 'أذكار الصباح';
-      case AdhkarCategory.evening:
-        return 'أذكار المساء';
-      case AdhkarCategory.sleep:
-        return 'أذكار النوم';
-      case AdhkarCategory.postPrayer:
-        return 'أذكار بعد الصلاة';
-      case AdhkarCategory.misc:
-        return 'أذكار متنوعة';
-    }
-  }
+  Future<void> _saveFavorites(AdhkarCategory category, Set<int> favorites) =>
+      _prefs.setStringList('favorite_adhkar_${category.name}', [
+        for (final id in favorites) '$id',
+      ]);
 }

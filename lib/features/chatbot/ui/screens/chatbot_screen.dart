@@ -533,9 +533,10 @@ class _Bubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final style = Theme.of(
-      context,
-    ).textTheme.bodyMedium!.copyWith(height: 1.65);
+    final style = Theme.of(context).textTheme.bodyMedium!.copyWith(
+      height: 1.65,
+      fontFamilyFallback: const ['Amiri'], // Quran signs that Cairo lacks
+    );
     return Align(
       alignment: message.isUser
           ? AlignmentDirectional.centerEnd

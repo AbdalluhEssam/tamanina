@@ -15,7 +15,14 @@ import '../../../../core/services/service_locator.dart';
 import '../../../../core/settings/settings_repository.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 
-enum _Step { notifications, locationServices, location, fullScreen, battery }
+enum _Step {
+  notifications,
+  exactAlarm,
+  locationServices,
+  location,
+  fullScreen,
+  battery,
+}
 
 /// Asks for every permission Tamanina needs, one at a time, explaining each.
 ///
@@ -79,6 +86,10 @@ class PermissionFlow {
           }
           return !await sl<NotificationServiceEnhanced>()
               .notificationsAllowed();
+        case _Step.exactAlarm:
+          if (!_usesScheduledAdhan) return false;
+          final data = await const AdhanNativeBridge().diagnostics();
+          return data != null && data['exactAlarmsAllowed'] == false;
         case _Step.locationServices:
           if (_usesManualLocation) return false;
           return !await Geolocator.isLocationServiceEnabled();
@@ -130,6 +141,9 @@ class PermissionFlow {
         final granted = await sl<NotificationServiceEnhanced>()
             .requestPermissions();
         if (!granted && context.mounted) await _settingsFallback(context, step);
+      case _Step.exactAlarm:
+        // Opens the system's "Alarms & reminders" page and re-arms on return.
+        await sl<NotificationServiceEnhanced>().requestExactPrayerAlarms();
       case _Step.locationServices:
         await Geolocator.openLocationSettings();
         await _waitForResume();
@@ -224,6 +238,15 @@ class PermissionFlow {
       'To alert you at each prayer, play the adhan, and remind you of adhkar and Friday. Without it you will get no alerts.',
       'السماح بالإشعارات',
       'Allow notifications',
+    ),
+    _Step.exactAlarm => const _Text(
+      Icons.alarm_on_rounded,
+      'الأذان في وقته كاملًا',
+      'The full adhan, on time',
+      'يحتاج أندرويد إلى إذن «المنبّهات والتذكيرات» ليبدأ الأذان في لحظته ويُكمل حتى نهايته. بدونه قد يتأخر أو ينقطع بعد أول التكبير.',
+      'Android needs the “Alarms & reminders” permission to start the adhan at its exact time and play it to the end. Without it the adhan can be late or cut short.',
+      'السماح بالمنبّهات',
+      'Allow alarms',
     ),
     _Step.locationServices => const _Text(
       Icons.location_off_outlined,

@@ -4,6 +4,7 @@ import 'package:quran_sharif/quran_sharif.dart';
 
 import '../../../../core/audio/audio_catalog.dart';
 import '../../../../core/audio/audio_library.dart';
+import 'mushaf_library.dart';
 
 class RecitationStore {
   RecitationStore(this._directory, [this.reciter = _alafasy]);
@@ -24,7 +25,11 @@ class RecitationStore {
   }
 
   /// Where [verse] is streamed from for the chosen reciter.
-  Uri uriFor(Ayahs verse) => reciter.verseUri(verse.number);
+  Uri uriFor(Ayahs verse) => reciter.verseUri(
+    verse.number,
+    surah: MushafLibrary.surahOf(verse).number,
+    ayah: verse.numberInSurah,
+  );
 
   File fileFor(Ayahs verse) => File('${_directory.path}/${verse.number}.mp3');
 
@@ -39,7 +44,7 @@ class RecitationStore {
       final file = fileFor(verse);
       if (await savedFileFor(verse) != null) continue;
       final uri = uriFor(verse);
-      if (uri.scheme != 'https' || uri.host != 'cdn.islamic.network') {
+      if (uri.scheme != 'https' || !Reciter.hosts.contains(uri.host)) {
         throw StateError('Recitation source is unavailable');
       }
       final request = await client

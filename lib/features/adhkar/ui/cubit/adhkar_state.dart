@@ -15,10 +15,7 @@ class AdhkarLoaded extends AdhkarState {
   final List<AdhkarModel> adhkarList;
   final AdhkarCategory category;
 
-  const AdhkarLoaded({
-    required this.adhkarList,
-    required this.category,
-  });
+  const AdhkarLoaded({required this.adhkarList, required this.category});
 
   @override
   List<Object> get props => [adhkarList, category];

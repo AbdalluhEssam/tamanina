@@ -4,8 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/adhkar/ui/cubit/adhkar_cubit.dart';
 import '../../features/adhkar/ui/screens/adhkar_detail_screen.dart';
 import '../../features/adhkar/ui/screens/adhkar_screen.dart';
+import '../../features/calendar/ui/screens/hijri_calendar_screen.dart';
 import '../../features/chatbot/ui/screens/chatbot_provider.dart';
 import '../../features/hifz/ui/screens/hifz_screen.dart';
+import '../../features/khatma/ui/screens/khatma_screen.dart';
 import '../../features/home/ui/screens/home_layout.dart';
 import '../../features/legal/ui/screens/privacy_policy_screen.dart';
 import '../../features/legal/ui/screens/terms_of_service_screen.dart';
@@ -15,12 +17,15 @@ import '../../features/prayer_times/ui/screens/prayer_times_screen.dart';
 import '../../features/qibla/ui/screens/qibla_screen.dart';
 import '../../features/quran/ui/screens/quran_tab_screen.dart';
 import '../../features/quran/ui/screens/simple_mushaf_page_screen.dart';
-import '../../features/ramadan/ramadan_screen.dart';
+import '../../features/quran/ui/screens/tafsir_screen.dart';
+import '../../features/ramadan/ui/screens/ramadan_screen.dart';
 import '../../features/settings/ui/screens/notification_settings_screen.dart';
 import '../../features/settings/ui/screens/production_settings_screen.dart';
 import '../../features/splash/ui/screens/splash_screen.dart';
 import '../../features/statistics/ui/screens/statistics_screen.dart';
+import '../../features/statistics/ui/screens/streak_screen.dart';
 import '../../features/tasbeeh/ui/screens/tasbeeh_screen.dart';
+import '../../features/zakat/ui/screens/zakat_screen.dart';
 import '../constants/app_constants.dart';
 import '../widgets/tamanina_ui.dart';
 
@@ -69,13 +74,20 @@ class AppRouter {
         AppRoutes.eveningAdhkar => const AdhkarDetailScreen(
           category: AdhkarCategory.evening,
         ),
+        AppRoutes.postPrayerAdhkar => const AdhkarDetailScreen(
+          category: AdhkarCategory.postPrayer,
+        ),
         AppRoutes.quran => Scaffold(
           appBar: AppBar(title: Text(appText(context, 'القرآن', 'Quran'))),
           body: const SafeArea(top: false, child: QuranTabScreen()),
         ),
         AppRoutes.mushafReader => const SimpleMushafPageScreen(),
         AppRoutes.hifz => const HifzScreen(),
+        AppRoutes.tafsir => const TafsirScreen(),
+        AppRoutes.khatma => const KhatmaScreen(),
         AppRoutes.ramadan => const RamadanScreen(),
+        AppRoutes.calendar => const HijriCalendarScreen(),
+        AppRoutes.zakat => const ZakatScreen(),
         AppRoutes.alKahfReader => const SimpleMushafPageScreen(
           initialSurah: 18,
         ),
@@ -85,6 +97,7 @@ class AppRouter {
         ),
         AppRoutes.qibla => const QiblaScreen(),
         AppRoutes.statistics => const StatisticsScreen(),
+        AppRoutes.streak => const StreakScreen(),
         AppRoutes.chatbot => const ChatbotProvider(),
         AppRoutes.privacyPolicy => const PrivacyPolicyScreen(),
         AppRoutes.termsOfService => const TermsOfServiceScreen(),

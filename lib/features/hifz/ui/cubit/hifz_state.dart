@@ -91,8 +91,10 @@ class HifzState {
     this.problem,
     this.summary,
     this.playing,
+    this.correction,
     this.strict = false,
     this.showHeard = false,
+    this.correctAloud = false,
     this.previous,
   });
 
@@ -126,8 +128,14 @@ class HifzState {
 
   /// The word whose recording is playing.
   final int? playing;
+
+  /// The latest word that was said wrong and has not been put right yet.
+  final int? correction;
   final bool strict;
   final bool showHeard;
+
+  /// Recite a wrong word correctly as soon as it is noticed.
+  final bool correctAloud;
 
   /// How the page went before, if it was recited earlier.
   final HifzPageRecord? previous;
@@ -163,8 +171,10 @@ class HifzState {
     Object? problem = _keep,
     Object? summary = _keep,
     Object? playing = _keep,
+    Object? correction = _keep,
     bool? strict,
     bool? showHeard,
+    bool? correctAloud,
     Object? previous = _keep,
   }) => HifzState(
     page: page ?? this.page,
@@ -183,8 +193,12 @@ class HifzState {
     problem: identical(problem, _keep) ? this.problem : problem as HifzProblem?,
     summary: identical(summary, _keep) ? this.summary : summary as HifzSummary?,
     playing: identical(playing, _keep) ? this.playing : playing as int?,
+    correction: identical(correction, _keep)
+        ? this.correction
+        : correction as int?,
     strict: strict ?? this.strict,
     showHeard: showHeard ?? this.showHeard,
+    correctAloud: correctAloud ?? this.correctAloud,
     previous: identical(previous, _keep)
         ? this.previous
         : previous as HifzPageRecord?,

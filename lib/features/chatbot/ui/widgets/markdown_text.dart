@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/quran_text.dart';
+
 /// Renders the small subset of Markdown that chat answers use: headings,
 /// bullet and numbered lists, **bold**, *italic* and `code`. Unfinished markers
 /// (while an answer is still streaming) are shown as plain text.
@@ -31,7 +33,7 @@ class MarkdownText extends StatelessWidget {
     var cursor = 0;
     for (final match in _inline.allMatches(line)) {
       if (match.start > cursor) {
-        spans.add(TextSpan(text: line.substring(cursor, match.start)));
+        spans.add(quranSpan(line.substring(cursor, match.start)));
       }
       final token = match.group(0)!;
       if (token.startsWith('**')) {
@@ -61,7 +63,7 @@ class MarkdownText extends StatelessWidget {
       }
       cursor = match.end;
     }
-    if (cursor < line.length) spans.add(TextSpan(text: line.substring(cursor)));
+    if (cursor < line.length) spans.add(quranSpan(line.substring(cursor)));
     return spans;
   }
 

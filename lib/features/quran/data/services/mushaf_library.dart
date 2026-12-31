@@ -1,5 +1,7 @@
 import 'package:quran_sharif/quran_sharif.dart';
 
+typedef QuranVerse = ({Surahs surah, Ayahs verse});
+
 class MushafLibrary {
   MushafLibrary._();
 
@@ -48,6 +50,42 @@ class MushafLibrary {
       _legacyPageStarts[legacyPage.clamp(1, _legacyPageStarts.length) - 1];
 
   static Surahs surah(int number) => surahs[number.clamp(1, surahs.length) - 1];
+
+  /// The surah of a verse, from its number in the whole Quran.
+  static Surahs surahOf(Ayahs verse) =>
+      surahs.lastWhere((surah) => surah.ayahs.first.number <= verse.number);
+
+  /// The verse with this [number] in the whole Quran, from 1 to 6236.
+  static ({Surahs surah, Ayahs verse}) verse(int number) {
+    final surah = surahs.lastWhere((s) => s.ayahs.first.number <= number);
+    return (
+      surah: surah,
+      verse: surah.ayahs[number - surah.ayahs.first.number],
+    );
+  }
+
+  static final int verseCount = surahs.last.ayahs.last.number;
+
+  /// The Arabic name of [surah], with the plain sukun every typeface has.
+  static String surahName(Surahs surah) =>
+      surah.name.replaceAll('\u06E1', '\u0652');
+
+  static final _spaceBeforePause = RegExp(' (?=[\u06D6-\u06DC\u06E9])');
+
+  /// [text] with each pause sign held to the word it follows. The Mushaf data
+  /// puts a plain space between them, so a line break could part the two.
+  static String keepPauses(String text) =>
+      text.replaceAll(_spaceBeforePause, '\u00A0');
+
+  /// The words of [verse], without the basmala that opens its surah.
+  static String verseText(Surahs surah, Ayahs verse) {
+    final clean = keepPauses(verse.text.replaceFirst('\uFEFF', '').trim());
+    final opensWithBasmala =
+        verse.numberInSurah == 1 && surah.number != 1 && surah.number != 9;
+    return opensWithBasmala && clean.startsWith(basmala)
+        ? clean.substring(basmala.length).trimLeft()
+        : clean;
+  }
 
   static String normalize(String text) => text
       .toLowerCase()

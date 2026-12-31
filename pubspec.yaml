@@ -101,6 +101,7 @@ flutter:
     - assets/fonts/
     - assets/data/
     - assets/data/adhkar/
+    - assets/data/quran_notes/
     - assets/mushaf/
     - assets/audio/
     - assets/audio/adhan/

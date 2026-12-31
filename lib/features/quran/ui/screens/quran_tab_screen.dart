@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:quran_sharif/quran_sharif.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/quran_text.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../../data/services/mushaf_library.dart';
 import 'simple_mushaf_page_screen.dart';
@@ -93,32 +94,43 @@ class _QuranTabScreenState extends State<QuranTabScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Card(
-                    child: ListTile(
-                      leading: Icon(
-                        platformIcon(
+                  AppActionGroup(
+                    children: [
+                      AppActionRow(
+                        icon: platformIcon(
                           context,
                           Icons.mic_none_rounded,
                           CupertinoIcons.mic,
                         ),
-                      ),
-                      title: Text(
-                        appText(
+                        label: appText(
                           context,
                           'اختبر حفظك',
                           'Test your memorisation',
                         ),
+                        onTap: () =>
+                            Navigator.pushNamed(context, AppRoutes.hifz),
                       ),
-                      subtitle: Text(
-                        appText(
+                      AppActionRow(
+                        icon: platformIcon(
                           context,
-                          'سمّع الصفحة من حفظك وتظهر الكلمات وأنت تقرأ',
-                          'Recite a page from memory and watch the words appear',
+                          Icons.auto_stories_outlined,
+                          CupertinoIcons.book,
                         ),
+                        label: appText(context, 'تفسير القرآن', 'Quran tafsir'),
+                        onTap: () =>
+                            Navigator.pushNamed(context, AppRoutes.tafsir),
                       ),
-                      trailing: Icon(appChevron(context)),
-                      onTap: () => Navigator.pushNamed(context, AppRoutes.hifz),
-                    ),
+                      AppActionRow(
+                        icon: Icons.donut_large_rounded,
+                        label: appText(
+                          context,
+                          'ختمة القرآن',
+                          'Khatma, a full reading',
+                        ),
+                        onTap: () =>
+                            Navigator.pushNamed(context, AppRoutes.khatma),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   Wrap(
@@ -287,8 +299,8 @@ class _QuranTabScreenState extends State<QuranTabScreen> {
     return [
       for (final entry in matches)
         ListTile(
-          title: Text(
-            entry.verse.text,
+          title: Text.rich(
+            quranSpan(MushafLibrary.keepPauses(entry.verse.text)),
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             textDirection: TextDirection.rtl,

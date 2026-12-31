@@ -205,6 +205,16 @@ class MainActivity : AudioServiceActivity() {
                         result.success(null)
                     }
                 }
+                "publishStreak" -> {
+                    (call.arguments as? String)?.let {
+                        WorshipWidgetProvider.publishStreak(applicationContext, it)
+                    }
+                    result.success(null)
+                }
+                "prayerBoard" -> {
+                    PrayerBoard.setEnabled(applicationContext, call.arguments == true)
+                    result.success(null)
+                }
                 "publishTasbeeh" -> {
                     val count = call.arguments as? Int
                     if (count == null) {

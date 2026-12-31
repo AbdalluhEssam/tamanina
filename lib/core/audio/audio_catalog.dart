@@ -1,18 +1,34 @@
 import 'dart:convert';
 
 /// A Quran reciter whose verse-by-verse recitation is streamed or downloaded
-/// from cdn.islamic.network.
+/// from cdn.islamic.network, or from EveryAyah.com when it has a [folder].
 class Reciter {
-  const Reciter(this.id, this.nameAr, this.nameEn, this.bitrate);
+  const Reciter(this.id, this.nameAr, this.nameEn, this.bitrate, {this.folder});
+
+  /// The only places recitations are fetched from.
+  static const hosts = {'cdn.islamic.network', 'everyayah.com'};
 
   final String id;
   final String nameAr;
   final String nameEn;
   final int bitrate;
 
-  Uri verseUri(int verse) => Uri.parse(
-    'https://cdn.islamic.network/quran/audio/$bitrate/$id/$verse.mp3',
-  );
+  /// The reciter's folder on EveryAyah.com.
+  final String? folder;
+
+  /// Where a verse is: [verse] counts through the whole Quran.
+  Uri verseUri(int verse, {required int surah, required int ayah}) {
+    String three(int value) => value.toString().padLeft(3, '0');
+    return folder == null
+        ? Uri.https(
+            'cdn.islamic.network',
+            '/quran/audio/$bitrate/$id/$verse.mp3',
+          )
+        : Uri.https(
+            'everyayah.com',
+            '/data/$folder/${three(surah)}${three(ayah)}.mp3',
+          );
+  }
 }
 
 const defaultReciterId = 'ar.alafasy';
@@ -22,6 +38,13 @@ const defaultReciterId = 'ar.alafasy';
 const builtInReciters = [
   Reciter('ar.alafasy', 'مشاري العفاسي', 'Mishary Alafasy', 128),
   Reciter('ar.husary', 'محمود خليل الحصري', 'Mahmoud Khalil Al-Husary', 128),
+  Reciter('ar.minshawi', 'محمد صديق المنشاوي', 'Al-Minshawi', 128),
+  Reciter(
+    'ar.minshawimujawwad',
+    'المنشاوي (المجوّد)',
+    'Al-Minshawi (Mujawwad)',
+    64,
+  ),
   Reciter('ar.husarymujawwad', 'الحصري (المجوّد)', 'Al-Husary (Mujawwad)', 128),
   Reciter('ar.mahermuaiqly', 'ماهر المعيقلي', 'Maher Al-Muaiqly', 128),
   Reciter('ar.hudhaify', 'علي الحذيفي', 'Ali Al-Hudhaify', 128),
@@ -45,6 +68,69 @@ const builtInReciters = [
   Reciter('ar.hanirifai', 'هاني الرفاعي', 'Hani Ar-Rifai', 64),
   Reciter('ar.abdullahbasfar', 'عبد الله بصفر', 'Abdullah Basfar', 64),
   Reciter('ar.aymanswoaid', 'أيمن سويد', 'Ayman Sowaid', 64),
+  Reciter(
+    'ey.yasseraddussary',
+    'ياسر الدوسري',
+    'Yasser Ad-Dussary',
+    128,
+    folder: 'Yasser_Ad-Dussary_128kbps',
+  ),
+  Reciter(
+    'ey.ghamadi',
+    'سعد الغامدي',
+    'Saad Al-Ghamdi',
+    40,
+    folder: 'Ghamadi_40kbps',
+  ),
+  Reciter(
+    'ey.nasseralqatami',
+    'ناصر القطامي',
+    'Nasser Al-Qatami',
+    128,
+    folder: 'Nasser_Alqatami_128kbps',
+  ),
+  Reciter(
+    'ey.faresabbad',
+    'فارس عباد',
+    'Fares Abbad',
+    64,
+    folder: 'Fares_Abbad_64kbps',
+  ),
+  Reciter(
+    'ey.alijaber',
+    'علي جابر',
+    'Ali Jaber',
+    64,
+    folder: 'Ali_Jaber_64kbps',
+  ),
+  Reciter(
+    'ey.salahalbudair',
+    'صلاح البدير',
+    'Salah Al-Budair',
+    128,
+    folder: 'Salah_Al_Budair_128kbps',
+  ),
+  Reciter(
+    'ey.mustafaismail',
+    'مصطفى إسماعيل',
+    'Mustafa Ismail',
+    48,
+    folder: 'Mustafa_Ismail_48kbps',
+  ),
+  Reciter(
+    'ey.tablawi',
+    'محمد محمود الطبلاوي',
+    'Mohammad At-Tablawi',
+    128,
+    folder: 'Mohammad_al_Tablaway_128kbps',
+  ),
+  Reciter(
+    'ey.banna',
+    'محمود علي البنا',
+    'Mahmoud Ali Al-Banna',
+    32,
+    folder: 'mahmoud_ali_al_banna_32kbps',
+  ),
 ];
 
 /// One downloadable adhan recording.

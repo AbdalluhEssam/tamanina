@@ -186,7 +186,7 @@ class IslamicAiService {
           final reference = arabic
               ? '${entry.surah.name}، آية ${verse.numberInSurah}، صفحة ${verse.page}'
               : '${entry.surah.englishName}, verse ${verse.numberInSurah}, page ${verse.page}';
-          return '${verse.text}\n$reference';
+          return '${MushafLibrary.keepPauses(verse.text)}\n$reference';
         })
         .join('\n\n');
   }
@@ -241,6 +241,31 @@ class IslamicAiService {
       return arabic
           ? 'افتح «اتجاه القبلة» من الرئيسية. بعد تحديد الموقع، امسك الهاتف أفقيًا وبعيدًا عن المعادن حتى تستقر البوصلة.'
           : 'Open Qibla from Today. Set your location, then hold the phone flat and away from metal until the compass settles.';
+    }
+    if (mentions(['زكاة', 'زكاه', 'zakat'])) {
+      return arabic
+          ? 'افتح «حاسبة الزكاة» من الرئيسية واكتب سعر جرام الذهب وما تملكه، فتظهر لك زكاة مالك وزكاة الفطر.'
+          : 'Open Zakat from Today and enter the price of gold and what you own to see your zakat and zakat al-Fitr.';
+    }
+    if (mentions(['ختمة', 'ختمه', 'khatma'])) {
+      return arabic
+          ? 'افتح «ختمة القرآن» من تبويب القرآن وحدّد المدة، فيُحسب وردك كل يوم وتتقدم الخطة وأنت تقرأ في المصحف.'
+          : 'Open the khatma plan from the Quran tab and choose how long. It works out your daily pages and moves on as you read.';
+    }
+    if (mentions(['تفسير', 'tafsir', 'meaning of'])) {
+      return arabic
+          ? 'اضغط مطولًا على أي آية في المصحف لتقرأ تفسيرها، أو افتح «تفسير القرآن» من تبويب القرآن.'
+          : 'Press and hold any verse in the Mushaf to read its meaning, or open Tafsir from the Quran tab.';
+    }
+    if (mentions(['رمضان', 'إمساكية', 'امساكية', 'سحور', 'ramadan'])) {
+      return arabic
+          ? 'افتح «رفيق رمضان» من الرئيسية. فيه العد التنازلي للإفطار والإمساكية ومتابعة صيامك وقضائك وتذكير السحور.'
+          : 'Open the Ramadan companion from Today for the iftar countdown, the timetable, your fasts, days to make up and suhoor reminders.';
+    }
+    if (mentions(['هجري', 'صيام', 'الإثنين', 'hijri', 'fasting'])) {
+      return arabic
+          ? 'افتح «التقويم الهجري» من الرئيسية لترى المناسبات والأيام التي يُسنّ صيامها، واضبط التذكير بها في آخر الصفحة.'
+          : 'Open the Hijri calendar from Today to see occasions and recommended fasts, and set reminders at the end of the page.';
     }
     if (mentions(['مواقيت', 'صلاة', 'أذان', 'prayer', 'adhan'])) {
       return arabic

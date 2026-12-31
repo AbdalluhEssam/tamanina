@@ -4,6 +4,8 @@ import 'package:app_links/app_links.dart';
 
 import '../constants/app_constants.dart';
 import 'navigation_service.dart';
+import 'prayer_service_enhanced.dart';
+import 'service_locator.dart';
 
 class WorshipShortcuts {
   WorshipShortcuts._();
@@ -22,6 +24,14 @@ class WorshipShortcuts {
 
   void _handleLink(Uri link) {
     if (link.scheme == 'tamanina' && link.host == 'open') {
+      // The prayer times notification offers to update the location.
+      if (link.queryParameters['refresh'] == 'location') {
+        if (sl.isRegistered<PrayerServiceEnhanced>()) {
+          unawaited(sl<PrayerServiceEnhanced>().requestAutoLocation());
+        }
+        open(link.path);
+        return;
+      }
       open(link.hasQuery ? '${link.path}?${link.query}' : link.path);
     }
   }
@@ -41,6 +51,9 @@ class WorshipShortcuts {
       AppRoutes.sebha,
       AppRoutes.quran,
       AppRoutes.alKahfReader,
+      AppRoutes.streak,
+      AppRoutes.ramadan,
+      AppRoutes.calendar,
       AppRoutes.adhan,
     }.contains(route)) {
       return;

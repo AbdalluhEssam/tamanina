@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/quran_text.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../../data/services/recitation_playback.dart';
 
@@ -17,6 +18,8 @@ class RecitationBar extends StatelessWidget {
     required this.repeat,
     required this.continuous,
     required this.speed,
+    required this.reciter,
+    required this.onReciter,
     required this.onRepeat,
     required this.onContinuous,
     required this.onSpeed,
@@ -31,6 +34,8 @@ class RecitationBar extends StatelessWidget {
   final int repeat;
   final bool continuous;
   final double speed;
+  final String reciter;
+  final VoidCallback onReciter;
   final VoidCallback onRepeat;
   final VoidCallback onContinuous;
   final ValueChanged<double> onSpeed;
@@ -68,6 +73,28 @@ class RecitationBar extends StatelessWidget {
                       style: theme.textTheme.labelLarge,
                     ),
                   ),
+                  if (reciter.isNotEmpty)
+                    Flexible(
+                      child: TextButton.icon(
+                        onPressed: onReciter,
+                        iconAlignment: IconAlignment.end,
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        icon: const Icon(Icons.expand_more_rounded, size: 18),
+                        label: Text(
+                          reciter,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          semanticsLabel: appText(
+                            context,
+                            'القارئ $reciter، اضغط للتغيير',
+                            'Reciter $reciter, tap to change',
+                          ),
+                        ),
+                      ),
+                    ),
                   IconButton(
                     tooltip: appText(
                       context,
@@ -81,8 +108,8 @@ class RecitationBar extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 8),
-                child: Text(
-                  verseText,
+                child: Text.rich(
+                  quranSpan(verseText),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,

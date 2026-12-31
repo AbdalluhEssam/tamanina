@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tamanina/core/services/notification_service_enhanced.dart';
 import 'package:tamanina/core/services/prayer_service_enhanced.dart';
 import 'package:tamanina/core/settings/settings_repository.dart';
+import 'package:tamanina/features/calendar/data/fast_reminder.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 
 void main() {
@@ -90,6 +91,8 @@ void main() {
           case 'cancel':
             local.remove((call.arguments as Map)['id']);
             return null;
+          case 'deleteNotificationChannel':
+            return null;
           default:
             throw StateError('Unexpected notification method ${call.method}');
         }
@@ -124,6 +127,34 @@ void main() {
       expect(native, isEmpty);
       expect(local.keys, containsAll(adhanIds));
       expect(local[adhanIds.first]?['payload'], startsWith('/adhan?'));
+
+      // Voluntary fasts are announced on the evening before, once each.
+      final preferences = await SharedPreferences.getInstance();
+      await FastReminder.week.save(preferences, on: true);
+      await FastReminder.saveMinuteOfDay(preferences, 23 * 60 + 59);
+      await notifications.refresh();
+      final today = DateTime.now();
+      final fasts = [
+        for (var day = 1; day <= 30; day++)
+          DateTime(today.year, today.month, today.day + day),
+      ].where((date) => FastReminder.wanted(preferences, date).isNotEmpty);
+      final reminders = local.values.where(
+        (alert) => alert['payload'] == '/calendar',
+      );
+      expect(
+        {for (final alert in reminders) alert['scheduledDateTime']},
+        {
+          for (final fast in fasts)
+            DateTime(
+              fast.year,
+              fast.month,
+              fast.day - 1,
+              23,
+              59,
+            ).toIso8601String().split('.').first,
+        },
+      );
+      expect(reminders.length, fasts.length);
 
       await settings.updateNotificationsEnabled(false);
       await notifications.refresh();

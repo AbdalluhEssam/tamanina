@@ -45,6 +45,7 @@ void main() {
     addTearDown(tester.view.reset);
     final player = _FakeRecitation();
     var speed = 1.0;
+    var choosing = 0;
     await tester.pumpWidget(
       app(
         textScale: 1.6,
@@ -59,6 +60,8 @@ void main() {
               repeat: 1,
               continuous: true,
               speed: speed,
+              reciter: 'محمد صديق المنشاوي',
+              onReciter: () => choosing++,
               onRepeat: () {},
               onContinuous: () {},
               onSpeed: (value) => setState(() => speed = value),
@@ -69,6 +72,8 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
+    await tester.tap(find.text('محمد صديق المنشاوي'));
+    expect(choosing, 1);
     final seen = <double>[];
     for (var i = 0; i < recitationSpeeds.length; i++) {
       await tester.tap(find.byTooltip('سرعة التلاوة'));

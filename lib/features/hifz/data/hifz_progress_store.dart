@@ -51,6 +51,7 @@ class HifzStore {
   static const _recordsKey = 'hifz_records_v1';
   static const _strictKey = 'hifz_strict';
   static const _showHeardKey = 'hifz_show_heard';
+  static const _correctAloudKey = 'hifz_correct_aloud';
   static const _consentKey = 'hifz_mic_explained';
   static const _lastPageKey = 'hifz_last_page';
 
@@ -63,6 +64,11 @@ class HifzStore {
   bool get showHeard => _preferences.getBool(_showHeardKey) ?? false;
   Future<void> setShowHeard(bool value) =>
       _preferences.setBool(_showHeardKey, value);
+
+  /// Whether a wrong word is recited correctly as soon as it is noticed.
+  bool get correctAloud => _preferences.getBool(_correctAloudKey) ?? false;
+  Future<void> setCorrectAloud(bool value) =>
+      _preferences.setBool(_correctAloudKey, value);
 
   /// Whether the explanation of what the microphone is used for was accepted.
   bool get explained => _preferences.getBool(_consentKey) ?? false;

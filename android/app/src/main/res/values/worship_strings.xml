@@ -9,4 +9,7 @@
     <string name="worship_widget_morning">Morning adhkar</string>
     <string name="worship_widget_evening">Evening adhkar</string>
     <string name="worship_widget_quran">Quran</string>
+    <string name="worship_widget_streak">Streak</string>
+    <string name="worship_widget_streak_unit">days</string>
+    <string name="worship_widget_streak_message">Keep your light burning</string>
 </resources>

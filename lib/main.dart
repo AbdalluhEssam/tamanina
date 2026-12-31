@@ -12,6 +12,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 
 import 'app.dart';
 import 'features/quran/data/services/mushaf_pages.dart';
+import 'core/calendar/hijri_day.dart';
 import 'core/constants/app_constants.dart';
 import 'core/cubit/locale/locale_cubit.dart';
 import 'core/cubit/theme/theme_cubit.dart';
@@ -45,6 +46,9 @@ Future<void> main() async {
   ]);
 
   final preferences = di.sl<SharedPreferences>();
+  // Dates use the same digits as the prayer times next to them.
+  DateFormat.useNativeDigitsByDefaultFor('ar', false);
+  HijriDay.restore(preferences);
   final hadSettings = Hive.box('app_settings').isNotEmpty;
   settingsRepository = SettingsRepository();
   await settingsRepository.initialize();

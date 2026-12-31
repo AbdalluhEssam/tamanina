@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/quran_text.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../../data/hifz_lexicon.dart';
 import 'hifz_style.dart';
@@ -125,14 +126,15 @@ class _HifzWordChipState extends State<HifzWordChip>
                         '',
                     style: TextStyle(color: p.gold),
                   ),
-                  TextSpan(
-                    text: widget.word.display.replaceFirst(_firstLetter, ''),
-                  ),
+                  quranSpan(widget.word.display.replaceFirst(_firstLetter, '')),
                 ],
               ),
               textDirection: TextDirection.rtl,
             )
-          : Text(widget.word.display, textDirection: TextDirection.rtl),
+          : Text.rich(
+              quranSpan(widget.word.display),
+              textDirection: TextDirection.rtl,
+            ),
     );
 
     final veilColor = switch (look) {

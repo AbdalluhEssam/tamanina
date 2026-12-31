@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../core/audio/audio_library.dart';
 import '../../../core/services/app_audio_player.dart';
 import '../../quran/data/services/mushaf_library.dart';
 import '../../quran/data/services/recitation_store.dart';
@@ -25,6 +26,10 @@ abstract class HifzClipPlayer {
 
   Future<void> playVerse(int surah, int ayah);
 
+  /// Fetches the recordings of [words] ahead of time, most urgent first, so
+  /// that playing them starts at once. Failures are silent.
+  void prepare(Iterable<HifzWord> words);
+
   Future<void> stop();
 
   Future<void> dispose();
@@ -33,10 +38,18 @@ abstract class HifzClipPlayer {
 /// [HifzClipPlayer] with its own player, apart from the recitation service so
 /// it never touches the lock-screen controls.
 class HifzAudio implements HifzClipPlayer {
-  HifzAudio([AudioPlayer? player]) : _player = player ?? AppAudioPlayer();
+  HifzAudio({AudioPlayer? player, http.Client? client, Directory? cache})
+    : _player = player ?? AppAudioPlayer(),
+      _client = client ?? http.Client(),
+      _cache = cache;
 
   final AudioPlayer _player;
+
+  /// Kept open so that only the first word pays for a new connection.
+  final http.Client _client;
   Directory? _cache;
+  final _fetching = <String, Future<File>>{};
+  Future<void> _preparing = Future.value();
 
   Future<Directory> _folder() async {
     final existing = _cache;
@@ -47,9 +60,14 @@ class HifzAudio implements HifzClipPlayer {
     return _cache = folder;
   }
 
-  /// The recording of [word] on disk, fetched the first time. Each clip is a
-  /// few kilobytes, so it is kept and the next play works offline.
-  Future<File> _wordFile(HifzWord word) async {
+  /// The recording of [word] on disk, fetched the first time and kept, so the
+  /// next play works offline. Two callers share one download.
+  Future<File> wordFile(HifzWord word) =>
+      _fetching[word.key] ??= _fetch(word).whenComplete(() {
+        _fetching.remove(word.key);
+      });
+
+  Future<File> _fetch(HifzWord word) async {
     final file = File(
       '${(await _folder()).path}/${word.surah}_${word.ayah}_${word.number}.mp3',
     );
@@ -58,7 +76,7 @@ class HifzAudio implements HifzClipPlayer {
     if (uri.scheme != 'https' || uri.host != 'audio.qurancdn.com') {
       throw const HifzAudioUnavailable();
     }
-    final response = await http.get(uri).timeout(const Duration(seconds: 8));
+    final response = await _client.get(uri).timeout(const Duration(seconds: 8));
     if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
       throw const HifzAudioUnavailable();
     }
@@ -68,10 +86,22 @@ class HifzAudio implements HifzClipPlayer {
   }
 
   @override
+  void prepare(Iterable<HifzWord> words) {
+    // One after another: a clip is 40-80 KB, and the reciter may be on mobile
+    // data and about to need the connection for speech recognition.
+    for (final word in words.where((word) => word.hasWordAudio)) {
+      _preparing = _preparing
+          .then((_) => wordFile(word))
+          .then((_) {})
+          .onError((_, _) {});
+    }
+  }
+
+  @override
   Future<HifzClip> playWord(HifzWord word) async {
     if (word.hasWordAudio) {
       try {
-        final file = await _wordFile(word);
+        final file = await wordFile(word);
         await _player
             .setFilePath(file.path)
             .timeout(const Duration(seconds: 6));
@@ -89,7 +119,7 @@ class HifzAudio implements HifzClipPlayer {
   Future<void> playVerse(int surah, int ayah) async {
     try {
       final verse = MushafLibrary.surah(surah).ayahs[ayah - 1];
-      final store = await RecitationStore.open();
+      final store = await RecitationStore.open(await selectedReciter());
       final saved = await store.savedFileFor(verse);
       await (saved != null
               ? _player.setFilePath(saved.path)
@@ -111,5 +141,8 @@ class HifzAudio implements HifzClipPlayer {
   Future<void> stop() => _player.stop();
 
   @override
-  Future<void> dispose() => _player.dispose();
+  Future<void> dispose() {
+    _client.close();
+    return _player.dispose();
+  }
 }

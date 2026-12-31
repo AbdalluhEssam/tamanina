@@ -21,26 +21,70 @@ String adhkarCategoryName(
     'After prayer',
   ),
   AdhkarCategory.misc => appText(context, 'أذكار متنوعة', 'Other adhkar'),
+  AdhkarCategory.situations => appText(
+    context,
+    'أدعية المواقف',
+    'For every occasion',
+  ),
+  AdhkarCategory.prayer => appText(context, 'أذكار الصلاة', 'In the prayer'),
+  AdhkarCategory.quran => appText(
+    context,
+    'أدعية من القرآن',
+    'Duas from the Quran',
+  ),
 };
+
+IconData _icon(BuildContext context, AdhkarCategory category) =>
+    switch (category) {
+      AdhkarCategory.morning => platformIcon(
+        context,
+        Icons.wb_sunny_outlined,
+        CupertinoIcons.sunrise,
+      ),
+      AdhkarCategory.evening => platformIcon(
+        context,
+        Icons.wb_twilight,
+        CupertinoIcons.sunset,
+      ),
+      AdhkarCategory.sleep => platformIcon(
+        context,
+        Icons.nightlight_outlined,
+        CupertinoIcons.moon,
+      ),
+      AdhkarCategory.postPrayer => platformIcon(
+        context,
+        Icons.schedule_outlined,
+        CupertinoIcons.clock,
+      ),
+      AdhkarCategory.misc => platformIcon(
+        context,
+        Icons.auto_stories_outlined,
+        CupertinoIcons.book,
+      ),
+      AdhkarCategory.situations => platformIcon(
+        context,
+        Icons.explore_outlined,
+        CupertinoIcons.compass,
+      ),
+      AdhkarCategory.prayer => Icons.mosque_outlined,
+      AdhkarCategory.quran => platformIcon(
+        context,
+        Icons.format_quote_rounded,
+        CupertinoIcons.text_quote,
+      ),
+    };
 
 class AdhkarScreen extends StatelessWidget {
   const AdhkarScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final icons = [
-      platformIcon(context, Icons.wb_sunny_outlined, CupertinoIcons.sunrise),
-      platformIcon(context, Icons.wb_twilight, CupertinoIcons.sunset),
-      platformIcon(context, Icons.nightlight_outlined, CupertinoIcons.moon),
-      platformIcon(context, Icons.schedule_outlined, CupertinoIcons.clock),
-      platformIcon(context, Icons.auto_stories_outlined, CupertinoIcons.book),
-    ];
     final colors = HomePalette.of(context);
     final theme = Theme.of(context);
     Widget collection(AdhkarCategory category) => ListTile(
       minTileHeight: 58,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      leading: Icon(icons[category.index], color: colors.accent),
+      leading: Icon(_icon(context, category), color: colors.accent),
       title: Text(
         adhkarCategoryName(context, category),
         style: theme.textTheme.titleSmall,
@@ -83,7 +127,11 @@ class AdhkarScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icons.first, color: HomePalette.gold, size: 24),
+              Icon(
+                _icon(context, AdhkarCategory.morning),
+                color: HomePalette.gold,
+                size: 24,
+              ),
               const SizedBox(height: 11),
               Text(
                 appText(context, 'ورد الأذكار', 'Your daily adhkar'),
@@ -146,6 +194,17 @@ class AdhkarScreen extends StatelessWidget {
                 AdhkarCategory.postPrayer,
                 AdhkarCategory.sleep,
                 AdhkarCategory.misc,
+              ]),
+              const SizedBox(height: 22),
+              Text(
+                appText(context, 'أدعية مأثورة', 'Duas from the sources'),
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              group(const [
+                AdhkarCategory.situations,
+                AdhkarCategory.quran,
+                AdhkarCategory.prayer,
               ]),
             ],
           ),

@@ -1,0 +1,240 @@
+[
+  {
+    "id": 1,
+    "title": {
+      "ar": "دعاء الاستفتاح",
+      "en": "Opening the prayer"
+    },
+    "arabicText": "اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ، اللَّهُمَّ نَقِّنِي مِنْ خَطَايَايَ كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ، اللَّهُمَّ اغْسِلْنِي مِنْ خَطَايَايَ بِالثَّلْجِ وَالْمَاءِ وَالْبَرَدِ",
+    "count": 1,
+    "translation": "O Allah, put between me and my sins the distance You have put between east and west. O Allah, cleanse me of my sins as a white garment is cleansed of dirt. O Allah, wash me of my sins with snow, water and hail.",
+    "hadith": [
+      "3104"
+    ]
+  },
+  {
+    "id": 2,
+    "title": {
+      "ar": "دعاء الاستفتاح",
+      "en": "Opening the prayer"
+    },
+    "arabicText": "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ",
+    "count": 1,
+    "note": {
+      "ar": "صيغة أخرى",
+      "en": "Another wording"
+    },
+    "translation": "Glory be to You, O Allah, and praise be to You. Blessed is Your name, exalted is Your majesty, and there is no god but You.",
+    "hadith": [
+      "10905"
+    ]
+  },
+  {
+    "id": 3,
+    "title": {
+      "ar": "في الركوع",
+      "en": "In bowing"
+    },
+    "arabicText": "سُبْحَانَ رَبِّيَ الْعَظِيمِ",
+    "count": 1,
+    "translation": "Glory be to my Lord, the Magnificent.",
+    "hadith": [
+      "abudawud-871"
+    ]
+  },
+  {
+    "id": 4,
+    "title": {
+      "ar": "في الركوع والسجود",
+      "en": "In bowing and prostration"
+    },
+    "arabicText": "سُبُّوحٌ قُدُّوسٌ رَبُّ الْمَلَائِكَةِ وَالرُّوحِ",
+    "count": 1,
+    "translation": "Most Glorified, Most Holy, Lord of the angels and the Spirit.",
+    "hadith": [
+      "6015"
+    ]
+  },
+  {
+    "id": 5,
+    "title": {
+      "ar": "في الركوع والسجود",
+      "en": "In bowing and prostration"
+    },
+    "arabicText": "سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي",
+    "count": 1,
+    "translation": "Glory be to You, O Allah our Lord, and praise be to You. O Allah, forgive me.",
+    "hadith": [
+      "4826"
+    ]
+  },
+  {
+    "id": 6,
+    "title": {
+      "ar": "عند الرفع من الركوع",
+      "en": "On rising from bowing"
+    },
+    "arabicText": "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ، اللَّهُمَّ رَبَّنَا لَكَ الْحَمْدُ، مِلْءَ السَّمَاوَاتِ وَمِلْءَ الْأَرْضِ وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ",
+    "count": 1,
+    "translation": "Allah hears the one who praises Him. O Allah our Lord, to You is the praise, filling the heavens, filling the earth, and filling whatever else You will.",
+    "hadith": [
+      "65101"
+    ]
+  },
+  {
+    "id": 7,
+    "title": {
+      "ar": "في السجود",
+      "en": "In prostration"
+    },
+    "arabicText": "سُبْحَانَ رَبِّيَ الأَعْلَى",
+    "count": 1,
+    "translation": "Glory be to my Lord, the Most High.",
+    "hadith": [
+      "abudawud-871"
+    ]
+  },
+  {
+    "id": 8,
+    "title": {
+      "ar": "في السجود",
+      "en": "In prostration"
+    },
+    "arabicText": "اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ دِقَّهُ، وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ وَعَلَانِيَتَهُ وَسِرَّهُ",
+    "count": 1,
+    "translation": "O Allah, forgive me all my sins, small and great, first and last, open and secret.",
+    "hadith": [
+      "5470"
+    ]
+  },
+  {
+    "id": 9,
+    "title": {
+      "ar": "بين السجدتين",
+      "en": "Between the two prostrations"
+    },
+    "arabicText": "رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي",
+    "count": 1,
+    "translation": "My Lord, forgive me. My Lord, forgive me.",
+    "hadith": [
+      "65104"
+    ]
+  },
+  {
+    "id": 10,
+    "title": {
+      "ar": "بين السجدتين",
+      "en": "Between the two prostrations"
+    },
+    "arabicText": "اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَعَافِنِي، وَاهْدِنِي، وَارْزُقْنِي",
+    "count": 1,
+    "translation": "O Allah, forgive me, have mercy on me, grant me health, guide me and provide for me.",
+    "hadith": [
+      "10930"
+    ]
+  },
+  {
+    "id": 11,
+    "title": {
+      "ar": "في سجود التلاوة",
+      "en": "In the prostration of recitation"
+    },
+    "arabicText": "سَجَدَ وَجْهِي لِلَّذِي خَلَقَهُ، وَشَقَّ سَمْعَهُ وَبَصَرَهُ بِحَوْلِهِ وَقُوَّتِهِ",
+    "count": 1,
+    "translation": "My face has prostrated to the One who created it and opened its hearing and its sight by His might and His power.",
+    "hadith": [
+      "tirmidhi-3425"
+    ]
+  },
+  {
+    "id": 12,
+    "title": {
+      "ar": "التشهد",
+      "en": "The testimony (tashahhud)"
+    },
+    "arabicText": "التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
+    "count": 1,
+    "translation": "All greetings, prayers and good things are for Allah. Peace be upon you, O Prophet, and the mercy of Allah and His blessings. Peace be upon us and upon the righteous servants of Allah. I bear witness that there is no god but Allah, and I bear witness that Muhammad is His servant and Messenger.",
+    "hadith": [
+      "3096"
+    ]
+  },
+  {
+    "id": 13,
+    "title": {
+      "ar": "الصلاة الإبراهيمية",
+      "en": "Blessings on the Prophet ﷺ"
+    },
+    "arabicText": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
+    "count": 1,
+    "translation": "O Allah, send blessings on Muhammad and the family of Muhammad as You sent blessings on the family of Ibrahim; You are Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad as You blessed the family of Ibrahim; You are Praiseworthy, Glorious.",
+    "hadith": [
+      "5377"
+    ]
+  },
+  {
+    "id": 14,
+    "title": {
+      "ar": "قبل السلام",
+      "en": "Before the closing salam"
+    },
+    "arabicText": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، وَمِنْ عَذَابِ النَّارِ، وَمِنْ فِتْنَةِ المَحْيَا وَالمَمَاتِ، وَمِنْ فِتْنَةِ المَسِيحِ الدَّجَّالِ",
+    "count": 1,
+    "translation": "O Allah, I seek refuge in You from the punishment of the grave, from the punishment of the Fire, from the trials of life and death, and from the trial of the false messiah.",
+    "hadith": [
+      "3103"
+    ]
+  },
+  {
+    "id": 15,
+    "title": {
+      "ar": "دعاء في الصلاة",
+      "en": "A prayer within the prayer"
+    },
+    "arabicText": "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ، وَارْحَمْنِي إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ",
+    "count": 1,
+    "translation": "O Allah, I have wronged myself greatly, and none forgives sins but You, so grant me forgiveness from You and have mercy on me; You are the Forgiving, the Merciful.",
+    "hadith": [
+      "65461"
+    ]
+  },
+  {
+    "id": 16,
+    "title": {
+      "ar": "قبل السلام",
+      "en": "Before the closing salam"
+    },
+    "arabicText": "اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، وَمَا أَسْرَفْتُ، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي، أَنْتَ الْمُقَدِّمُ، وَأَنْتَ الْمُؤَخِّرُ، لَا إِلَهَ إِلَّا أَنْتَ",
+    "count": 1,
+    "translation": "O Allah, forgive me what I have sent ahead and what I have left behind, what I have hidden and what I have done openly, my excesses, and what You know better than I. You are the One who brings forward and the One who puts back. There is no god but You.",
+    "hadith": [
+      "5471"
+    ]
+  },
+  {
+    "id": 17,
+    "title": {
+      "ar": "دعاء القنوت في الوتر",
+      "en": "Qunut in the witr prayer"
+    },
+    "arabicText": "اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، إِنَّكَ تَقْضِي، وَلَا يُقْضَى عَلَيْكَ، وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، وَلَا يَعِزُّ مَنْ عَادَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ",
+    "count": 1,
+    "translation": "O Allah, guide me among those You have guided, grant me health among those You have granted health, take me into Your care among those You have taken into Your care, bless me in what You have given, and protect me from the evil of what You have decreed. You decree, and none decrees against You. He whom You befriend is not humbled, and he whom You oppose is not honoured. Blessed are You, our Lord, and Exalted.",
+    "hadith": [
+      "abudawud-1425"
+    ]
+  },
+  {
+    "id": 18,
+    "title": {
+      "ar": "في صلاة الجنازة",
+      "en": "In the funeral prayer"
+    },
+    "arabicText": "اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا، وَشَاهِدِنَا وَغَائِبِنَا، وَصَغِيرِنَا وَكَبِيرِنَا، وَذَكَرِنَا وَأُنْثَانَا، اللَّهُمَّ مَنْ أَحْيَيْتَهُ مِنَّا فَأَحْيِهِ عَلَى الإِسْلَامِ، وَمَنْ تَوَفَّيْتَهُ مِنَّا فَتَوَفَّهُ عَلَى الإِيمَانِ، اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهُ، وَلَا تَفْتِنَّا بَعْدَهُ",
+    "count": 1,
+    "translation": "O Allah, forgive our living and our dead, our young and our old, our men and our women, those present and those absent. O Allah, whomever of us You keep alive, keep him alive upon Islam, and whomever of us You take, take him upon faith. O Allah, do not deprive us of his reward, and do not put us to trial after him.",
+    "hadith": [
+      "5021"
+    ]
+  }
+]

@@ -20,6 +20,8 @@ import '../../../quran/ui/screens/quran_tab_screen.dart';
 import '../../../settings/ui/screens/production_settings_screen.dart';
 import '../../../settings/ui/widgets/packs_sheet.dart';
 import '../../../settings/ui/widgets/permission_flow.dart';
+import '../../../statistics/data/prayer_check_in.dart';
+import '../../../statistics/ui/widgets/prayer_check_in_sheet.dart';
 import '../../../tasbeeh/ui/screens/tasbeeh_screen.dart';
 import '../cubit/home_navigation_cubit.dart';
 import '../widgets/home_visuals.dart';
@@ -36,6 +38,10 @@ class _HomeLayoutState extends State<HomeLayout> {
   late final AppLifecycleListener _lifecycle;
   StreamSubscription<DailyPrayerTimes?>? _prayerUpdates;
   String? _language;
+
+  /// True while the start-up prompts or the prayer question are on screen.
+  bool _asking = true;
+  Timer? _question;
 
   @override
   void initState() {
@@ -66,6 +72,36 @@ class _HomeLayoutState extends State<HomeLayout> {
     // Offer the optional downloads once, after the permission prompts.
     if (mounted && await DownloadCenter.shouldOffer() && mounted) {
       await showPacksSheet(context, firstRun: true);
+      // Enough questions for a first visit.
+      _asking = false;
+      return;
+    }
+    _asking = false;
+    _askAboutPrayerSoon();
+  }
+
+  /// A widget or notification that opened the app goes to its screen first.
+  void _askAboutPrayerSoon() {
+    if (!mounted) return;
+    _question?.cancel();
+    _question = Timer(const Duration(milliseconds: 700), _askAboutPrayer);
+  }
+
+  /// Asks whether the last prayer was prayed, unless something else is open.
+  Future<void> _askAboutPrayer() async {
+    if (_asking || !sl.isRegistered<PrayerServiceEnhanced>()) return;
+    _asking = true;
+    try {
+      final checkIn = await PrayerCheckIn.due(sl<PrayerServiceEnhanced>());
+      if (checkIn == null ||
+          !mounted ||
+          ModalRoute.of(context)?.isCurrent == false ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        return;
+      }
+      await showPrayerCheckIn(context, checkIn);
+    } finally {
+      _asking = false;
     }
   }
 
@@ -101,6 +137,7 @@ class _HomeLayoutState extends State<HomeLayout> {
     if (!mounted) return;
     if (changed) prayers?.refreshLocation();
     _publishWidgets();
+    _askAboutPrayerSoon();
     unawaited(prayers?.requestAutoLocation(promptForPermission: false));
     if (sl.isRegistered<NotificationServiceEnhanced>()) {
       final notifications = sl<NotificationServiceEnhanced>();
@@ -114,6 +151,7 @@ class _HomeLayoutState extends State<HomeLayout> {
   void dispose() {
     _lifecycle.dispose();
     _prayerUpdates?.cancel();
+    _question?.cancel();
     WorshipShortcuts.instance.setHomeReady(false);
     super.dispose();
   }

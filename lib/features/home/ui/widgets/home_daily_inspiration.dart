@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'home_visuals.dart';
+import '../../../../core/widgets/quran_text.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 
 class HomeDailyInspiration extends StatelessWidget {
@@ -22,7 +23,7 @@ class HomeDailyInspiration extends StatelessWidget {
       'Surah Al-Baqarah · Ayah 152',
     ),
     (
-      'وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ',
+      'وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ\u00A0ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ',
       'سورة البقرة · الآية ١٨٦',
       'And when My servants ask you concerning Me, indeed I am near. I respond to the invocation of the supplicant when he calls upon Me.',
       'Surah Al-Baqarah · Ayah 186',
@@ -105,12 +106,13 @@ class HomeDailyInspiration extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            verse,
+          Text.rich(
+            quranSpan(verse),
             style: theme.textTheme.bodyLarge?.copyWith(
               fontWeight: FontWeight.w600,
               height: 1.65,
               fontSize: 15.5,
+              fontFamilyFallback: const ['Amiri'],
               color: colors.ink,
             ),
             textAlign: TextAlign.center,

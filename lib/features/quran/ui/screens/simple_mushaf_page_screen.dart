@@ -1,18 +1,23 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:just_audio/just_audio.dart';
 import 'package:quran_sharif/quran_sharif.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/audio/audio_catalog.dart';
 import '../../../../core/audio/audio_library.dart';
+import '../../../../core/widgets/quran_text.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../hifz/ui/screens/hifz_screen.dart';
+import '../../../khatma/data/khatma_plan.dart';
 import '../../../statistics/data/worship_activity.dart';
 import '../../data/services/mushaf_geometry.dart';
 import '../../data/services/mushaf_library.dart';
@@ -23,9 +28,22 @@ import '../../data/services/recitation_store.dart';
 import '../widgets/mushaf_page_typography.dart';
 import '../widgets/printed_mushaf_page.dart';
 import '../widgets/recitation_bar.dart';
+import '../widgets/reciter_sheet.dart';
+import '../widgets/tafsir_sheet.dart';
 import 'mushaf_settings_screen.dart';
+import 'tafsir_screen.dart';
 
-enum _PageTool { hifz, bookmarks, history, theme, settings, audio, download }
+enum _PageTool {
+  hifz,
+  tafsir,
+  bookmarks,
+  history,
+  theme,
+  settings,
+  audio,
+  reciter,
+  download,
+}
 
 class SimpleMushafPageScreen extends StatefulWidget {
   const SimpleMushafPageScreen({
@@ -61,12 +79,16 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
   bool _playing = false;
   bool _showBars = true;
   int? _activeVerse;
+
+  /// The verse whose tafsir is open. It is highlighted like a recited one.
+  int? _studiedVerse;
   List<int> _playlistVerses = const [];
   StreamSubscription<int?>? _indexSub;
   StreamSubscription<void>? _completionSub;
   bool _continuous = true;
   int _repeat = 1;
   double _speed = 1;
+  Reciter? _reciter;
 
   void _toggleReadingBars() => setState(() => _showBars = !_showBars);
 
@@ -83,6 +105,11 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
     unawaited(
       MushafGeometry.instance.load().then((_) {
         if (mounted) setState(() {});
+      }),
+    );
+    unawaited(
+      selectedReciter().then((reciter) {
+        if (mounted) setState(() => _reciter = reciter);
       }),
     );
     final preferences = await SharedPreferences.getInstance();
@@ -116,7 +143,18 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
     if (anchor != null && mounted) Scrollable.ensureVisible(anchor);
   }
 
+  /// Less time than this on a page is leafing through, not reading.
+  static const _readingTime = Duration(seconds: 15);
+  final _onPage = Stopwatch()..start();
+
+  /// Counts [page] towards the khatma if it was open long enough to read.
+  void _finishPage(int page) {
+    if (_onPage.elapsed < _readingTime) return;
+    _readingWrites = _readingWrites.then((_) => KhatmaPlan.pageRead(page));
+  }
+
   void _remember(int page) {
+    _onPage.reset();
     _readingWrites = _readingWrites.then((_) async {
       await ReadingPositionManager.saveCurrentPage(page);
       await WorshipLog.openQuranPage(page);
@@ -190,6 +228,28 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
             AppActionGroup(
               children: [
                 AppActionRow(
+                  icon: Icons.auto_stories_outlined,
+                  label: appText(context, 'تفسير الصفحة', 'Page tafsir'),
+                  onTap: () => choose(_PageTool.tafsir),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 6, 4, 12),
+              child: Text(
+                appText(
+                  context,
+                  'لتفسير آية واحدة، اضغط عليها مطولًا في الصفحة.',
+                  'For one verse, press and hold it on the page.',
+                ),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            AppActionGroup(
+              children: [
+                AppActionRow(
                   icon: Icons.bookmark_border_rounded,
                   label: appText(context, 'العلامات المرجعية', 'Bookmarks'),
                   onTap: () => choose(_PageTool.bookmarks),
@@ -204,6 +264,17 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
             const SizedBox(height: 12),
             AppActionGroup(
               children: [
+                AppActionRow(
+                  icon: Icons.record_voice_over_outlined,
+                  label: _reciter == null
+                      ? appText(context, 'اختر القارئ', 'Choose the reciter')
+                      : appText(
+                          context,
+                          'القارئ: ${_reciter!.nameAr}',
+                          'Reciter: ${_reciter!.nameEn}',
+                        ),
+                  onTap: () => choose(_PageTool.reciter),
+                ),
                 AppActionRow(
                   icon: Icons.download_rounded,
                   label: _downloadClient == null
@@ -256,6 +327,14 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
     switch (action) {
       case _PageTool.hifz:
         await _openHifz();
+      case _PageTool.tafsir:
+        final page = _page;
+        await Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => TafsirScreen(initialPage: page),
+          ),
+        );
       case _PageTool.bookmarks:
         await _openSaved(context, bookmarks: true);
       case _PageTool.history:
@@ -264,6 +343,8 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
         await _cycleTheme();
       case _PageTool.audio:
         await _listen();
+      case _PageTool.reciter:
+        await _chooseReciter();
       case _PageTool.download:
         await _downloadAudio();
       case _PageTool.settings:
@@ -455,7 +536,39 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
     await _recitation?.stop();
   }
 
-  Future<void> _listen() async {
+  /// Lets the reader pick a voice. While reciting, the new voice carries on
+  /// from the same verse.
+  Future<void> _chooseReciter() async {
+    final chosen = await showReciterSheet(context);
+    if (chosen == null || !mounted) return;
+    setState(() => _reciter = chosen);
+    if (!_playing) return;
+    final verse = _activeVerse;
+    await _stopRecitation();
+    if (mounted) await _listen(from: verse);
+  }
+
+  /// Explains the pressed [verse], and recites from it when asked.
+  Future<void> _openTafsir(int verse) async {
+    setState(() => _studiedVerse = verse);
+    final from = await showTafsirSheet(
+      context,
+      number: verse,
+      onShown: (verse) => setState(() => _studiedVerse = verse),
+    );
+    if (!mounted) return;
+    setState(() => _studiedVerse = null);
+    if (from == null) return;
+    if (_playing) await _stopRecitation();
+    if (!mounted) return;
+    final page = MushafLibrary.verse(from).verse.page;
+    if (page != _page) await _jump(page);
+    if (mounted) await _listen(from: from);
+  }
+
+  /// Starts the page's recitation, or stops it. [from] is the verse to begin
+  /// with, by its number in the whole Quran.
+  Future<void> _listen({int? from}) async {
     final token = ++_playback;
     if (_playing) {
       _stopTracking();
@@ -473,7 +586,7 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     setState(() => _playing = true);
     try {
-      final reciter = await selectedReciter();
+      final reciter = _reciter = await selectedReciter();
       final store = await RecitationStore.open(reciter);
       final artwork = await recitationArtwork();
       final sources = <AudioSource>[];
@@ -509,6 +622,7 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
         title: title,
         sources: sources,
         items: items,
+        start: from == null ? 0 : math.max(0, verses.indexOf(from)),
       );
       if (!mounted || token != _playback) return;
       await player.setSpeed(_speed);
@@ -577,6 +691,8 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
 
   @override
   void dispose() {
+    // The last page is never turned.
+    if (_page == _pageCount) _finishPage(_page);
     _pages?.dispose();
     _downloadClient?.close(force: true);
     unawaited(_recitationState?.cancel());
@@ -716,30 +832,29 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
                       ),
                     ),
                   Expanded(
-                    child: SelectionArea(
-                      child: ContentFrame(
-                        maxWidth: 780,
-                        child: PageView.builder(
-                          controller: _pages,
-                          itemCount: _pageCount,
-                          onPageChanged: (index) {
-                            if (_page == index + 1) return;
-                            setState(() {
-                              _page = index + 1;
-                              _anchorSurah = null;
-                              _anchorVerse = null;
-                              _initialScroll = 0;
-                              _playing = false;
-                              _activeVerse = null;
-                            });
-                            _stopTracking();
-                            _playback++;
-                            unawaited(_recitation?.stop());
-                            _remember(_page);
-                          },
-                          itemBuilder: (context, index) =>
-                              _buildPage(context, index + 1),
-                        ),
+                    child: ContentFrame(
+                      maxWidth: 780,
+                      child: PageView.builder(
+                        controller: _pages,
+                        itemCount: _pageCount,
+                        onPageChanged: (index) {
+                          if (_page == index + 1) return;
+                          if (index == _page) _finishPage(_page);
+                          setState(() {
+                            _page = index + 1;
+                            _anchorSurah = null;
+                            _anchorVerse = null;
+                            _initialScroll = 0;
+                            _playing = false;
+                            _activeVerse = null;
+                          });
+                          _stopTracking();
+                          _playback++;
+                          unawaited(_recitation?.stop());
+                          _remember(_page);
+                        },
+                        itemBuilder: (context, index) =>
+                            _buildPage(context, index + 1),
                       ),
                     ),
                   ),
@@ -768,10 +883,15 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
       player: player,
       surahName: appText(context, entry.surah.name, entry.surah.englishName),
       ayah: entry.verse.numberInSurah,
-      verseText: entry.verse.text,
+      verseText: MushafLibrary.keepPauses(entry.verse.text),
       repeat: _repeat,
       continuous: _continuous,
       speed: _speed,
+      reciter: switch (_reciter) {
+        final reciter? => appText(context, reciter.nameAr, reciter.nameEn),
+        null => '',
+      },
+      onReciter: _chooseReciter,
       onRepeat: _setRepeat,
       onSpeed: _setSpeed,
       onContinuous: _setContinuous,
@@ -972,7 +1092,8 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
         page: page,
         warmPaper: _settings.readingTheme == 'cream',
         onTap: _toggleReadingBars,
-        activeVerse: page == _page ? _activeVerse : null,
+        onVerse: _openTafsir,
+        activeVerse: page == _page ? _studiedVerse ?? _activeVerse : null,
       );
     }
 
@@ -1015,16 +1136,13 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
               page == _page &&
               _anchorSurah == null &&
               group.any((entry) => entry.verse.number == _anchorVerse),
+          numbers: [for (final entry in group) entry.verse.number],
           verses: TextSpan(
             children: [
               for (final (index, entry) in group.indexed) ...[
-                TextSpan(
-                  text: _verseText(
-                    entry.verse.text,
-                    entry.surah.number,
-                    entry.verse.numberInSurah,
-                  ),
-                  style: entry.verse.number == _activeVerse
+                quranSpan(
+                  MushafLibrary.verseText(entry.surah, entry.verse),
+                  style: entry.verse.number == (_studiedVerse ?? _activeVerse)
                       ? TextStyle(
                           backgroundColor: gold.withValues(
                             alpha: scheme.brightness == Brightness.dark
@@ -1130,12 +1248,16 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
                             ),
                           ),
                         ),
-                      Text.rich(
-                        section.verses,
-                        key: section.hasAnchor ? _verseKey : null,
-                        textAlign: alignment,
-                        textDirection: TextDirection.rtl,
-                        style: style,
+                      _VersePress(
+                        verses: section.numbers,
+                        onVerse: _openTafsir,
+                        child: Text.rich(
+                          section.verses,
+                          key: section.hasAnchor ? _verseKey : null,
+                          textAlign: alignment,
+                          textDirection: TextDirection.rtl,
+                          style: style,
+                        ),
                       ),
                     ],
                   ],
@@ -1545,15 +1667,50 @@ class _SimpleMushafPageScreenState extends State<SimpleMushafPageScreen> {
       .split('')
       .map((digit) => '٠١٢٣٤٥٦٧٨٩'[int.parse(digit)])
       .join();
+}
 
-  String _verseText(String text, int surah, int verse) {
-    final clean = text.replaceFirst('\uFEFF', '').trim();
-    final basmala = MushafLibrary.basmala;
-    if (surah != 1 && surah != 9 && verse == 1 && clean.startsWith(basmala)) {
-      return clean.substring(basmala.length).trimLeft();
+/// Turns a long press on a paragraph of verses into the verse under the finger.
+class _VersePress extends StatelessWidget {
+  const _VersePress({
+    required this.verses,
+    required this.onVerse,
+    required this.child,
+  });
+
+  /// The numbers of the verses in [child], in order. Each one ends with the
+  /// only `﴾` it contains.
+  final List<int> verses;
+  final ValueChanged<int> onVerse;
+  final Text child;
+
+  int? _verseAt(BuildContext context, Offset point) {
+    RenderParagraph? paragraph;
+    void find(RenderObject object) {
+      if (object is RenderParagraph) {
+        paragraph = object;
+      } else {
+        object.visitChildren(find);
+      }
     }
-    return clean;
+
+    context.findRenderObject()?.visitChildren(find);
+    if (paragraph == null) return null;
+    final offset = paragraph!.getPositionForOffset(point).offset;
+    final before = child.textSpan!.toPlainText().substring(0, offset);
+    final index = '﴾'.allMatches(before).length;
+    return verses[index.clamp(0, verses.length - 1)];
   }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onLongPressStart: (details) {
+      final verse = _verseAt(context, details.localPosition);
+      if (verse == null) return;
+      Feedback.forLongPress(context);
+      onVerse(verse);
+    },
+    child: child,
+  );
 }
 
 class _MushafScroll extends StatefulWidget {

@@ -1,74 +1,167 @@
 [
   {
-    "id": 31,
-    "arabicText": "اللَّهُ أَكْبَرُ",
-    "transliteration": "Allāhu akbar",
-    "translation": "Allah is the Greatest",
-    "count": 34,
-    "reference": "مسلم",
-    "benefits": "التكبير بعد الصلاة"
+    "id": 38,
+    "arabicText": "أَسْتَغْفِرُ اللَّهَ",
+    "count": 3,
+    "translation": "I ask Allah for forgiveness.",
+    "hadith": [
+      "10947"
+    ],
+    "transliteration": "Astaghfiru llāh"
+  },
+  {
+    "id": 35,
+    "arabicText": "اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ ذَا الْجَلَالِ وَالْإِكْرَامِ",
+    "count": 1,
+    "translation": "O Allah, You are Peace and from You comes peace. Blessed are You, Owner of majesty and honour.",
+    "hadith": [
+      "10947"
+    ]
+  },
+  {
+    "id": 36,
+    "arabicText": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+    "count": 1,
+    "translation": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things. O Allah, none can withhold what You give, none can give what You withhold, and no one’s fortune avails him against You.",
+    "hadith": [
+      "65102"
+    ]
+  },
+  {
+    "id": 91,
+    "arabicText": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، لَا إِلَهَ إِلَّا اللَّهُ، وَلَا نَعْبُدُ إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلَّا اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ",
+    "count": 1,
+    "translation": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things. There is no power and no strength except by Allah. There is no god but Allah, and we worship none but Him. His is the favour, His is the grace and His is the finest praise. There is no god but Allah; we are sincere to Him in religion, even if the disbelievers dislike it.",
+    "hadith": [
+      "6203"
+    ]
   },
   {
     "id": 32,
     "arabicText": "سُبْحَانَ اللَّهِ",
-    "transliteration": "Subḥāna llāh",
-    "translation": "Glory be to Allah",
     "count": 33,
-    "reference": "مسلم",
-    "benefits": "التسبيح بعد الصلاة"
+    "translation": "Glory be to Allah.",
+    "hadith": [
+      "10948"
+    ],
+    "transliteration": "Subḥāna llāh"
   },
   {
     "id": 33,
     "arabicText": "الْحَمْدُ لِلَّهِ",
-    "transliteration": "Al-ḥamdu lillāh",
-    "translation": "All praise is due to Allah",
     "count": 33,
-    "reference": "مسلم",
-    "benefits": "الحمد بعد الصلاة"
+    "translation": "Praise be to Allah.",
+    "hadith": [
+      "10948"
+    ],
+    "transliteration": "Al-ḥamdu lillāh"
+  },
+  {
+    "id": 31,
+    "arabicText": "اللَّهُ أَكْبَرُ",
+    "count": 33,
+    "translation": "Allah is the Greatest.",
+    "hadith": [
+      "10948"
+    ],
+    "transliteration": "Allāhu akbar"
   },
   {
     "id": 34,
     "arabicText": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
-    "transliteration": "Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd, wa-huwa ʿalā kulli shayʾin qadīr",
-    "translation": "There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He is capable of all things",
     "count": 1,
-    "reference": "مسلم",
-    "benefits": "من قالها بعد كل صلاة غفرت له خطاياه وإن كانت مثل زبد البحر"
+    "note": {
+      "ar": "تمام المائة",
+      "en": "To complete one hundred"
+    },
+    "translation": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things.",
+    "hadith": [
+      "10948"
+    ],
+    "transliteration": "Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd, wa-huwa ʿalā kulli shayʾin qadīr"
   },
   {
-    "id": 35,
-    "arabicText": "اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
-    "transliteration": "Allāhumma anta s-salāmu wa-minka s-salām, tabārakta yā dhā l-jalāli wa-l-ikrām",
-    "translation": "O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of majesty and honor",
+    "id": 92,
+    "arabicText": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
     "count": 1,
-    "reference": "مسلم",
-    "benefits": "من السنة بعد السلام من الصلاة"
+    "translation": "O Allah, help me to remember You, to thank You and to worship You well.",
+    "hadith": [
+      "3518"
+    ]
   },
   {
-    "id": 36,
-    "arabicText": "اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
-    "transliteration": "Allāhumma lā māniʿa li-mā aʿṭayt, wa-lā muʿṭiya li-mā manaʿt, wa-lā yanfaʿu dhā l-jaddi minka l-jadd",
-    "translation": "O Allah, there is no preventer of what You have given, and no giver of what You have prevented, and the might of the mighty person cannot benefit him against You",
+    "id": 93,
+    "title": {
+      "ar": "آية الكرسي",
+      "en": "The Verse of the Throne"
+    },
+    "verses": "2:255",
     "count": 1,
-    "reference": "البخاري",
-    "benefits": "من الأذكار بعد الصلاة"
+    "hadith": [
+      "10950"
+    ]
+  },
+  {
+    "id": 94,
+    "title": {
+      "ar": "سورة الإخلاص",
+      "en": "Surah Al-Ikhlas"
+    },
+    "verses": "112:1-4",
+    "count": 1,
+    "hadith": [
+      "65103"
+    ]
+  },
+  {
+    "id": 95,
+    "title": {
+      "ar": "سورة الفلق",
+      "en": "Surah Al-Falaq"
+    },
+    "verses": "113:1-5",
+    "count": 1,
+    "hadith": [
+      "65103"
+    ]
+  },
+  {
+    "id": 96,
+    "title": {
+      "ar": "سورة الناس",
+      "en": "Surah An-Nas"
+    },
+    "verses": "114:1-6",
+    "count": 1,
+    "hadith": [
+      "65103"
+    ]
   },
   {
     "id": 37,
     "arabicText": "لَا إِلَهَ إِلَّا اللَّهُ، وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
-    "transliteration": "Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamdu yuḥyī wa-yumīt, wa-huwa ʿalā kulli shayʾin qadīr",
-    "translation": "There is no god but Allah alone, with no partner. His is the dominion and His is the praise. He gives life and causes death, and He is capable of all things",
     "count": 10,
-    "reference": "الترمذي",
-    "benefits": "من قالها عشر مرات بعد صلاة المغرب والفجر كتب الله له بها عشر حسنات"
+    "note": {
+      "ar": "بعد الفجر والمغرب",
+      "en": "After Fajr and Maghrib"
+    },
+    "translation": "There is no god but Allah alone, without partner. His is the dominion and His is the praise. He gives life and causes death, and He has power over all things.",
+    "hadith": [
+      "targhib-477"
+    ],
+    "transliteration": "Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamdu yuḥyī wa-yumīt, wa-huwa ʿalā kulli shayʾin qadīr"
   },
   {
-    "id": 38,
-    "arabicText": "أَسْتَغْفِرُ اللَّهَ",
-    "transliteration": "Astaghfiru llāh",
-    "translation": "I seek the forgiveness of Allah",
-    "count": 3,
-    "reference": "مسلم",
-    "benefits": "كان النبي يستغفر ثلاثا بعد الصلاة"
+    "id": 97,
+    "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+    "count": 1,
+    "note": {
+      "ar": "بعد صلاة الفجر",
+      "en": "After the Fajr prayer"
+    },
+    "translation": "O Allah, I ask You for beneficial knowledge, good provision and accepted deeds.",
+    "hadith": [
+      "ibnmajah-925"
+    ]
   }
 ]

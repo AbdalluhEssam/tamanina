@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -311,5 +312,11 @@ Future<void> saveReciterId(String id) async =>
     (await SharedPreferences.getInstance()).setString(_reciterKey, id);
 
 /// The reciter the user chose, or Alafasy if that reciter is no longer listed.
-Future<Reciter> selectedReciter() async =>
-    (await loadAudioCatalog()).reciter(await savedReciterId());
+///
+/// Answers from what is already on the device, so playback starts at once; the
+/// published catalog is refreshed behind it for the next time.
+Future<Reciter> selectedReciter() async {
+  final catalog = await loadAudioCatalog(network: false);
+  if (debugCatalog == null) unawaited(loadAudioCatalog());
+  return catalog.reciter(await savedReciterId());
+}

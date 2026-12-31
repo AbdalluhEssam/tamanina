@@ -1,6 +1,10 @@
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:hive_flutter/hive_flutter.dart';
 
-enum WorshipActivity { tasbeeh, adhkar, quran, prayer, hifz }
+enum WorshipActivity { tasbeeh, adhkar, quran, prayer, hifz, fasting }
+
+/// How a prayer was prayed. A prayer logged without saying how has no status.
+enum PrayerStatus { congregation, alone }
 
 class WorshipLog {
   static bool get isAvailable => Hive.isBoxOpen('statistics');
@@ -27,7 +31,7 @@ class WorshipLog {
       WorshipActivity.adhkar => 'total_azkar',
       WorshipActivity.quran => 'total_quran_pages',
       WorshipActivity.prayer => 'prayers_on_time',
-      WorshipActivity.hifz => null,
+      WorshipActivity.hifz || WorshipActivity.fasting => null,
     };
     var total = legacyKey == null
         ? 0
@@ -44,6 +48,17 @@ class WorshipLog {
     if (!isAvailable) return;
     final today = DateTime.now();
     await box.put(_key(activity, today), count(activity, today) + 1);
+  }
+
+  /// Logs an activity done once a day, or takes it back.
+  static Future<void> mark(
+    WorshipActivity activity,
+    DateTime date, {
+    required bool done,
+  }) async {
+    if (!isAvailable) return;
+    final key = _key(activity, date);
+    await (done ? box.put(key, 1) : box.delete(key));
   }
 
   static Future<void> openQuranPage(int page) async {
@@ -83,7 +98,56 @@ class WorshipLog {
     await box.putAll({
       key: prayers,
       _key(WorshipActivity.prayer, date): prayers.length,
+      if (!completed)
+        _statusKey(date): _statuses(date)..remove(prayer),
     });
+  }
+
+  static String _statusKey(DateTime date) => 'prayer_status_${_dateKey(date)}';
+
+  static Map<String, String> _statuses(DateTime date) =>
+      Map<String, String>.from(
+        box.get(_statusKey(date), defaultValue: const <String, String>{})
+            as Map,
+      );
+
+  static PrayerStatus? prayerStatus(String prayer, DateTime date) {
+    if (!isAvailable) return null;
+    return PrayerStatus.values.asNameMap()[_statuses(date)[prayer]];
+  }
+
+  static int congregationCount(DateTime date) => !isAvailable
+      ? 0
+      : _statuses(
+          date,
+        ).values.where((name) => name == PrayerStatus.congregation.name).length;
+
+  /// Logs [prayer] as prayed, in [status].
+  static Future<void> setPrayerStatus(
+    String prayer,
+    DateTime date,
+    PrayerStatus status,
+  ) async {
+    if (!isAvailable) return;
+    await box.put(_statusKey(date), {
+      ..._statuses(date),
+      prayer: status.name,
+    });
+    await setPrayerCompleted(prayer, date, true);
+  }
+
+  static String _excusedKey(DateTime date) => 'excused_${_dateKey(date)}';
+
+  /// A day on which the user is excused from prayer or fasting. It neither
+  /// extends a streak nor breaks it.
+  static bool isExcused(DateTime date) =>
+      isAvailable && box.get(_excusedKey(date)) == true;
+
+  static Future<void> setExcused(DateTime date, bool excused) async {
+    if (!isAvailable) return;
+    await (excused
+        ? box.put(_excusedKey(date), true)
+        : box.delete(_excusedKey(date)));
   }
 
   /// حساب نقاط اليوم من مختلف الأنشطة التعبدية
@@ -112,19 +176,54 @@ class WorshipLog {
       ? WorshipActivity.values.any((kind) => count(kind, date) > 0)
       : count(activity, date) > 0;
 
-  /// An unfinished current day leaves yesterday's streak available to extend.
+  /// An unfinished current day leaves yesterday's streak available to extend,
+  /// and an excused day is passed over.
   static int currentStreak({DateTime? date, WorshipActivity? activity}) {
-    final today = day(date ?? DateTime.now());
-    var offset = hasActivity(today, activity: activity) ? 0 : 1;
+    var cursor = day(date ?? DateTime.now());
+    if (!hasActivity(cursor, activity: activity)) cursor = _previous(cursor);
     var streak = 0;
-    while (hasActivity(
-      DateTime(today.year, today.month, today.day - offset),
-      activity: activity,
-    )) {
-      streak++;
-      offset++;
+    while (true) {
+      if (hasActivity(cursor, activity: activity)) {
+        streak++;
+      } else if (!isExcused(cursor)) {
+        return streak;
+      }
+      cursor = _previous(cursor);
     }
-    return streak;
+  }
+
+  static DateTime _previous(DateTime date) =>
+      DateTime(date.year, date.month, date.day - 1);
+
+  /// Every day with at least one act of worship, oldest first.
+  static List<DateTime> activeDays() {
+    if (!isAvailable) return const [];
+    final days = <String>{
+      for (final key in box.keys.whereType<String>())
+        if (key.startsWith('activity_') && (box.get(key) as num) > 0)
+          key.substring(key.length - 10),
+    };
+    return days.map(DateTime.tryParse).nonNulls.toList()..sort();
+  }
+
+  /// The longest streak so far, including the current one.
+  static int longestStreak() {
+    var longest = 0;
+    var run = 0;
+    DateTime? last;
+    for (final date in activeDays()) {
+      if (last != null) {
+        var cursor = _previous(date);
+        while (cursor.isAfter(last) && isExcused(cursor)) {
+          cursor = _previous(cursor);
+        }
+        if (!DateUtils.isSameDay(cursor, last)) run = 0;
+      }
+      run++;
+      if (run > longest) longest = run;
+      last = date;
+    }
+    return longest;
   }
 
   /// شارة المستخدم بناءً على إجمالي النقاط

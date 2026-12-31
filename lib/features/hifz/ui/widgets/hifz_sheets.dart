@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/quran_text.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../../../quran/data/services/mushaf_library.dart';
 import '../../data/hifz_lexicon.dart';
@@ -68,10 +69,12 @@ class _WordSheet extends StatelessWidget {
                   ),
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: Text(
+                child: Text.rich(
                   hidden && !playing
-                      ? appText(context, 'كلمة مخفية', 'Hidden word')
-                      : word.display,
+                      ? TextSpan(
+                          text: appText(context, 'كلمة مخفية', 'Hidden word'),
+                        )
+                      : quranSpan(word.display),
                   textAlign: TextAlign.center,
                   textDirection: hidden && !playing
                       ? Directionality.of(context)
@@ -390,8 +393,8 @@ class _Summary extends StatelessWidget {
                       color: palette.error.withValues(alpha: .5),
                     ),
                     backgroundColor: palette.error.withValues(alpha: .08),
-                    label: Text(
-                      word.display,
+                    label: Text.rich(
+                      quranSpan(word.display),
                       textDirection: TextDirection.rtl,
                       style: textStyle.copyWith(
                         fontSize: 22,
@@ -591,6 +594,20 @@ Future<void> showHifzSettingsSheet(
                   context,
                   'لا يتساهل في اختلاف الحروف المتشابهة في الكلمة، فيعلّم أخطاء أكثر وقد يخطئ في سماعك.',
                   'Accepts fewer spelling differences, so it flags more, and may flag words that were only misheard.',
+                ),
+              ),
+            ),
+            SwitchListTile.adaptive(
+              value: state.correctAloud,
+              onChanged: cubit.setCorrectAloud,
+              title: Text(
+                appText(context, 'صحّح لي بالصوت', 'Correct me aloud'),
+              ),
+              subtitle: Text(
+                appText(
+                  context,
+                  'عند الخطأ يُسمعك النطق الصحيح للكلمة ثم يكمل معك من بعدها.',
+                  'Plays the right reading of a wrong word, then keeps listening from there.',
                 ),
               ),
             ),

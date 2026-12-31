@@ -7,6 +7,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tamanina/core/content/hadith_library.dart';
+import 'package:tamanina/features/calendar/ui/screens/hijri_calendar_screen.dart';
 import 'package:tamanina/core/constants/app_constants.dart';
 import 'package:tamanina/core/routing/app_router.dart';
 import 'package:tamanina/core/services/prayer_service_enhanced.dart';
@@ -46,6 +48,7 @@ void main() {
   late PrayerServiceEnhanced prayers;
 
   setUpAll(() async {
+    await HadithLibrary.load();
     PermissionFlow.enabled = false;
     directory = await Directory.systemTemp.createTemp('tamanina_widget_test');
     Hive.init(directory.path);
@@ -622,6 +625,11 @@ void main() {
       (AppRoutes.eveningAdhkar, AdhkarCategory.evening),
     ]) {
       WorshipShortcuts.instance.open(route);
+      // The narrations were read outside this test's clock.
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await tester.pumpAndSettle();
       expect(
         tester
@@ -630,6 +638,10 @@ void main() {
         category,
       );
     }
+
+    WorshipShortcuts.instance.open(AppRoutes.calendar);
+    await tester.pumpAndSettle();
+    expect(find.byType(HijriCalendarScreen), findsOneWidget);
 
     WorshipShortcuts.instance.open(AppRoutes.sebha);
     await tester.pumpAndSettle();

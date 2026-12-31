@@ -8,9 +8,13 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/prayer_service_enhanced.dart';
 import '../../../../core/services/service_locator.dart';
 import '../../../../core/settings/settings_cubit.dart';
+import '../../../../core/widgets/moon.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../../../prayer_times/ui/screens/prayer_times_screen.dart';
-import '../../../ramadan/ramadan_screen.dart';
+import '../../../prayer_times/ui/widgets/next_prayer_panel.dart'
+    show prayerClock;
+import '../../../ramadan/data/ramadan_period.dart';
+import '../../../ramadan/ui/widgets/ramadan_hero.dart' show ramadanWait;
 import '../../../statistics/data/worship_activity.dart';
 import '../widgets/home_daily_inspiration.dart';
 import '../widgets/home_hero_card.dart';
@@ -80,6 +84,7 @@ class _EnhancedHomeScreenState extends State<EnhancedHomeScreen> {
       future: _times,
       builder: (context, snapshot) {
         final today = DateTime.now();
+        final ramadan = RamadanPeriod(today);
         final schedule = snapshot.data?.today;
         final next = snapshot.data?.next;
         final loading =
@@ -110,10 +115,20 @@ class _EnhancedHomeScreenState extends State<EnhancedHomeScreen> {
                     loading: loading,
                     onChangeCity: _changeCity,
                     onOpenPrayerTimes: _openPrayerTimes,
+                    onOpenCalendar: () =>
+                        Navigator.pushNamed(context, AppRoutes.calendar),
                     onPrayerReached: _refresh,
                   ),
                 ),
                 const SizedBox(height: 12),
+                // During the month the companion comes first.
+                if (ramadan.isRamadan) ...[
+                  _RamadanEntry(
+                    period: ramadan,
+                    maghrib: schedule?.maghrib.time,
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 _HifzEntry(today: today),
                 const SizedBox(height: 12),
                 HomeWorshipTracker(
@@ -126,6 +141,8 @@ class _EnhancedHomeScreenState extends State<EnhancedHomeScreen> {
                       () => Navigator.pushNamed(context, AppRoutes.sebha),
                   onOpenStatistics: () =>
                       Navigator.pushNamed(context, AppRoutes.statistics),
+                  onOpenStreak: () =>
+                      Navigator.pushNamed(context, AppRoutes.streak),
                 ),
                 const SizedBox(height: 9),
                 HomePrayerTimeline(
@@ -136,10 +153,13 @@ class _EnhancedHomeScreenState extends State<EnhancedHomeScreen> {
                   onOpenAllPrayers: _openPrayerTimes,
                   onChooseCity: _changeCity,
                 ),
-                const SizedBox(height: 14),
-                _RamadanEntry(period: RamadanPeriod(today)),
+                if (!ramadan.isRamadan) ...[
+                  const SizedBox(height: 14),
+                  _RamadanEntry(period: ramadan),
+                ],
                 const SizedBox(height: 14),
                 const HomeQuickActions(),
+                const SizedBox(height: 5),
                 const HomeDailyInspiration(),
               ],
             ),
@@ -233,53 +253,61 @@ class _HifzEntry extends StatelessWidget {
   }
 }
 
+/// The way into the Ramadan companion. In Ramadan it shows today's moon, the
+/// day and the time of iftar.
 class _RamadanEntry extends StatelessWidget {
-  const _RamadanEntry({required this.period});
+  const _RamadanEntry({required this.period, this.maghrib});
 
   final RamadanPeriod period;
+  final DateTime? maghrib;
 
   @override
   Widget build(BuildContext context) {
     final type = Theme.of(context).textTheme;
+    final format = MaterialLocalizations.of(context);
+    final day = format.formatDecimal(period.hijri.day);
+    final iftar = maghrib;
+    final line = switch (period.isRamadan) {
+      true when iftar != null && iftar.isAfter(DateTime.now()) => appText(
+        context,
+        'الإفطار ${prayerClock(context, iftar)}',
+        'Iftar at ${prayerClock(context, iftar)}',
+      ),
+      true => appText(
+        context,
+        'وردك وصيامك وقيامك اليوم',
+        'Your Quran, fast and night prayer today',
+      ),
+      false => ramadanWait(context, period),
+    };
     return HomePanel(
       background: HomePalette.deepGreen,
-      artwork: Align(
-        alignment: AlignmentDirectional.centerEnd,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(end: 31),
-          child: Icon(
-            Icons.nights_stay_outlined,
-            color: HomePalette.gold.withValues(alpha: .12),
-            size: 86,
-          ),
-        ),
-      ),
+      border: period.isRamadan ? HomePalette.gold.withValues(alpha: .4) : null,
       onTap: () => Navigator.pushNamed(context, AppRoutes.ramadan),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
+            Moon(
+              day: period.hijri.day,
+              size: 38,
+              light: HomePalette.goldLight,
+              shade: HomePalette.mist.withValues(alpha: .18),
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    appText(context, 'رفيق رمضان', 'Ramadan companion'),
+                    period.isRamadan
+                        ? appText(context, '$day رمضان', 'Ramadan $day')
+                        : appText(context, 'رفيق رمضان', 'Ramadan companion'),
                     style: type.titleLarge?.copyWith(color: HomePalette.ivory),
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    period.isRamadan
-                        ? appText(
-                            context,
-                            'وردك وأذكارك وتسميعك اليوم',
-                            'Your Quran, adhkar and recitation today',
-                          )
-                        : appText(
-                            context,
-                            'ابدأ وردك واستعدّ للشهر',
-                            'Build your routine before Ramadan',
-                          ),
+                    line,
                     style: type.bodySmall?.copyWith(color: HomePalette.mist),
                   ),
                 ],

@@ -68,6 +68,7 @@ class HifzCubit extends Cubit<HifzState> {
         page: target,
         strict: _store.strict,
         showHeard: _store.showHeard,
+        correctAloud: _store.correctAloud,
         previous: _store.record(target),
       ),
     );
@@ -100,6 +101,7 @@ class HifzCubit extends Cubit<HifzState> {
   }) {
     final aligner = _aligner!;
     return state.copyWith(
+      correction: _latestMistake(aligner),
       phase: phase,
       content: content,
       states: List.of(aligner.states),
@@ -120,6 +122,35 @@ class HifzCubit extends Cubit<HifzState> {
       summary: identical(summary, _keepSummary) ? state.summary : summary,
       playing: identical(playing, _keepPlaying) ? state.playing : playing,
     );
+  }
+
+  /// The mistake to correct now: a new one, or the last one until it is fixed.
+  int? _latestMistake(HifzAligner aligner) {
+    final before = state.states;
+    int? latest;
+    for (final index in aligner.mistakes) {
+      if (index >= before.length || before[index] != HifzWordState.mistake) {
+        latest = index;
+      }
+    }
+    if (latest != null) return latest;
+    final current = state.correction;
+    return current != null && aligner.states[current] == HifzWordState.mistake
+        ? current
+        : null;
+  }
+
+  /// Gets the right reading of a new mistake ready, and recites it when the
+  /// reciter asked to be corrected aloud.
+  void _correct(int? before) {
+    final index = state.correction;
+    final content = state.content;
+    if (index == null || index == before || content == null) return;
+    final word = content.words[index];
+    _audio.prepare([word]);
+    if (state.correctAloud && state.phase == HifzPhase.listening) {
+      unawaited(play(word));
+    }
   }
 
   static const _keepHint = Object();
@@ -223,7 +254,9 @@ class HifzCubit extends Cubit<HifzState> {
       unawaited(_complete());
       return;
     }
+    final before = state.correction;
     emit(_snapshot(heard: text));
+    _correct(before);
   }
 
   void _onEnd(HifzSpeechEnd end) {
@@ -411,6 +444,9 @@ class HifzCubit extends Cubit<HifzState> {
     if (resume && _wantListening) unawaited(_restart());
   }
 
+  /// Gets the recording of [word] ready before it is asked for.
+  void prepareWord(HifzWord word) => _audio.prepare([word]);
+
   Future<void> stopAudio() => _audio.stop();
 
   void dismissProblem() {
@@ -432,6 +468,11 @@ class HifzCubit extends Cubit<HifzState> {
   Future<void> setShowHeard(bool value) async {
     await _store.setShowHeard(value);
     emit(state.copyWith(showHeard: value));
+  }
+
+  Future<void> setCorrectAloud(bool value) async {
+    await _store.setCorrectAloud(value);
+    emit(state.copyWith(correctAloud: value));
   }
 
   @override

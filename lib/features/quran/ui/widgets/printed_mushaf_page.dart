@@ -11,6 +11,7 @@ class PrintedMushafPage extends StatelessWidget {
     required this.page,
     required this.warmPaper,
     required this.onTap,
+    this.onVerse,
     this.activeVerse,
   });
 
@@ -18,7 +19,10 @@ class PrintedMushafPage extends StatelessWidget {
   final bool warmPaper;
   final VoidCallback onTap;
 
-  /// Verse being recited. It is highlighted on the page image.
+  /// Called with the verse under a long press, by its number in the Quran.
+  final ValueChanged<int>? onVerse;
+
+  /// Verse being recited or read about. It is highlighted on the page image.
   final int? activeVerse;
 
   // Round the decode bounds so small layout changes can reuse the cached image.
@@ -112,28 +116,38 @@ class PrintedMushafPage extends StatelessWidget {
                   final art = dark
                       ? ColorFiltered(colorFilter: _nightInk, child: artwork)
                       : artwork;
-                  final geometry = activeVerse == null
-                      ? null
-                      : MushafGeometry.instance.page(page);
-                  final rects = geometry?.rectsFor(activeVerse!) ?? const [];
-                  if (geometry == null || rects.isEmpty) return art;
+                  final geometry = MushafGeometry.instance.page(page);
+                  if (geometry == null) return art;
+                  final size = Size(geometry.width, geometry.height);
+                  final rects = activeVerse == null
+                      ? const <Rect>[]
+                      : geometry.rectsFor(activeVerse!);
                   return Stack(
                     fit: StackFit.passthrough,
                     children: [
                       art,
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: CustomPaint(
-                            painter: _VerseHighlight(
-                              rects: rects,
-                              imageSize: Size(geometry.width, geometry.height),
-                              color: dark
-                                  ? const Color(0x66E7C26A)
-                                  : const Color(0x55C79A2A),
+                      if (rects.isNotEmpty)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: CustomPaint(
+                              painter: _VerseHighlight(
+                                rects: rects,
+                                imageSize: size,
+                                color: dark
+                                    ? const Color(0x66E7C26A)
+                                    : const Color(0x55C79A2A),
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      if (onVerse case final onVerse?)
+                        Positioned.fill(
+                          child: _VersePress(
+                            geometry: geometry,
+                            imageSize: size,
+                            onVerse: onVerse,
+                          ),
+                        ),
                     ],
                   );
                 },
@@ -144,6 +158,45 @@ class PrintedMushafPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Where a page image of [imageSize] sits inside [size] under
+/// `BoxFit.contain`, and how much it is scaled.
+({Rect target, double scale}) _placement(Size imageSize, Size size) {
+  final fitted = applyBoxFit(BoxFit.contain, imageSize, size);
+  final target = Alignment.center.inscribe(
+    fitted.destination,
+    Offset.zero & size,
+  );
+  return (target: target, scale: target.width / imageSize.width);
+}
+
+/// Turns a long press on the page image into the verse under the finger.
+class _VersePress extends StatelessWidget {
+  const _VersePress({
+    required this.geometry,
+    required this.imageSize,
+    required this.onVerse,
+  });
+
+  final PageGeometry geometry;
+  final Size imageSize;
+  final ValueChanged<int> onVerse;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    excludeFromSemantics: true,
+    onLongPressStart: (details) {
+      final place = _placement(imageSize, context.size!);
+      final verse = geometry.verseAt(
+        (details.localPosition - place.target.topLeft) / place.scale,
+      );
+      if (verse == null) return;
+      Feedback.forLongPress(context);
+      onVerse(verse);
+    },
+  );
 }
 
 /// Paints translucent bars over [rects] given in the page image's pixels, using
@@ -161,9 +214,7 @@ class _VerseHighlight extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final fitted = applyBoxFit(BoxFit.contain, imageSize, size);
-    final target = Alignment.center.inscribe(fitted.destination, Offset.zero & size);
-    final scale = target.width / imageSize.width;
+    final (:target, :scale) = _placement(imageSize, size);
     final paint = Paint()..color = color;
     for (final rect in rects) {
       // The full line band, so tall letters and marks are covered.

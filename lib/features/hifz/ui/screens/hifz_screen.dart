@@ -172,6 +172,7 @@ class _HifzViewState extends State<_HifzView> with WidgetsBindingObserver {
     HifzPalette palette,
     TextStyle style,
   ) async {
+    cubit.prepareWord(word);
     await cubit.stop();
     if (!mounted) return;
     await showHifzWordSheet(
@@ -561,6 +562,16 @@ class _Panel extends StatelessWidget {
                 child: Column(
                   children: [
                     ?problem,
+                    if (state.correction case final index?
+                        when state.content != null)
+                      HifzCorrection(
+                        word: state.content!.words[index],
+                        heard: state.heardInstead[index],
+                        playing: state.playing == index,
+                        palette: palette,
+                        onPlay: () => cubit.play(state.content!.words[index]),
+                        onAccept: () => cubit.accept(index),
+                      ),
                     if (state.offTrack && state.listening)
                       HifzNotice(
                         icon: Icons.explore_off_rounded,

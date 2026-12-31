@@ -2,181 +2,283 @@
   {
     "id": 1,
     "arabicText": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
-    "transliteration": "Subhan Allahi wa bihamdihi, Subhan Allahil Azeem",
-    "translation": "Glory be to Allah and praise Him, Glory be to Allah the Almighty",
-    "count": 100,
-    "reference": "رواه البخاري ومسلم",
-    "benefits": "كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن"
+    "count": 1,
+    "translation": "Glory be to Allah, and praise be to Him. Glory be to Allah, the Magnificent.",
+    "hadith": [
+      "5507"
+    ],
+    "transliteration": "Subhan Allahi wa bihamdihi, Subhan Allahil Azeem"
   },
   {
     "id": 2,
     "arabicText": "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
-    "transliteration": "La hawla wa la quwwata illa billah",
-    "translation": "There is no power and no strength except with Allah",
-    "count": 100,
-    "reference": "رواه البخاري ومسلم",
-    "benefits": "كنز من كنوز الجنة"
-  },
-  {
-    "id": 3,
-    "arabicText": "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
-    "transliteration": "Astaghfirullah al-Azeem alladhi la ilaha illa huwal Hayyul Qayyum wa atubu ilayh",
-    "translation": "I seek forgiveness from Allah the Almighty, there is no god but He, the Living, the Self-Subsisting, and I repent to Him",
-    "count": 3,
-    "reference": "رواه أبو داود والترمذي",
-    "benefits": "غُفر له وإن كان فارًا من الزحف"
-  },
-  {
-    "id": 4,
-    "arabicText": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
-    "transliteration": "Allahumma salli ala Muhammad wa ala aali Muhammad, kama sallayta ala Ibrahim wa ala aali Ibrahim, innaka Hamidun Majid",
-    "translation": "O Allah, send prayers upon Muhammad and the family of Muhammad, as You sent prayers upon Ibrahim and the family of Ibrahim. Verily, You are Praiseworthy, Glorious",
-    "count": 10,
-    "reference": "رواه البخاري",
-    "benefits": "من صلى عليّ صلاة صلى الله عليه بها عشراً"
+    "count": 1,
+    "translation": "There is no power and no strength except by Allah.",
+    "hadith": [
+      "bukhari-6384"
+    ],
+    "transliteration": "La hawla wa la quwwata illa billah"
   },
   {
     "id": 5,
     "arabicText": "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ",
-    "transliteration": "Subhan Allah, wal hamdu lillah, wa la ilaha illallah, wallahu Akbar",
-    "translation": "Glory be to Allah, praise be to Allah, there is no god but Allah, and Allah is the Greatest",
+    "count": 1,
+    "translation": "Glory be to Allah, praise be to Allah, there is no god but Allah, and Allah is the Greatest.",
+    "hadith": [
+      "5475"
+    ],
+    "transliteration": "Subhan Allah, wal hamdu lillah, wa la ilaha illallah, wallahu Akbar"
+  },
+  {
+    "id": 26,
+    "arabicText": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
     "count": 100,
-    "reference": "رواه مسلم",
-    "benefits": "أحب الكلام إلى الله، لا يضرك بأيهن بدأت"
+    "note": {
+      "ar": "مائة مرة في اليوم",
+      "en": "A hundred times a day"
+    },
+    "translation": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things.",
+    "hadith": [
+      "65905"
+    ]
+  },
+  {
+    "id": 27,
+    "arabicText": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    "count": 100,
+    "note": {
+      "ar": "مائة مرة في اليوم",
+      "en": "A hundred times a day"
+    },
+    "translation": "Glory be to Allah, and praise be to Him.",
+    "hadith": [
+      "5516"
+    ]
+  },
+  {
+    "id": 3,
+    "arabicText": "أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+    "count": 1,
+    "translation": "I ask forgiveness of Allah, besides whom there is no god, the Ever-Living, the Sustainer of all, and I repent to Him.",
+    "hadith": [
+      "10576"
+    ]
   },
   {
     "id": 6,
-    "arabicText": "رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ",
-    "transliteration": "Rabbi-ghfir li wa tub alayya innaka anta at-Tawwab ar-Raheem",
-    "translation": "My Lord, forgive me and accept my repentance. Indeed, You are the Accepter of repentance, the Merciful",
+    "arabicText": "رَبِّ اغْفِرْ لِي، وَتُبْ عَلَيَّ، إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ",
     "count": 100,
-    "reference": "رواه أبو داود والترمذي",
-    "benefits": "كان النبي ﷺ يقولها في المجلس الواحد مائة مرة"
+    "translation": "My Lord, forgive me and accept my repentance; You are the Accepter of repentance, the Merciful.",
+    "hadith": [
+      "65925"
+    ]
   },
   {
-    "id": 7,
-    "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
-    "transliteration": "Allahumma inni as'alukal afwa wal aafiyah fid-dunya wal-akhirah",
-    "translation": "O Allah, I ask You for forgiveness and well-being in this world and the Hereafter",
-    "count": 3,
-    "reference": "رواه ابن ماجه",
-    "benefits": "ما سُئل الله شيئاً أحب إليه من العافية"
-  },
-  {
-    "id": 8,
-    "arabicText": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
-    "transliteration": "Ya Hayyu Ya Qayyum, bi rahmatika astaghith, aslih li sha'ni kullahu, wa la takilni ila nafsi tarfata ayn",
-    "translation": "O Ever Living, O Self-Subsisting, by Your mercy I seek help. Rectify for me all my affairs and do not leave me to myself for the blink of an eye",
-    "count": 3,
-    "reference": "رواه الحاكم",
-    "benefits": "دعاء الكرب والهم"
-  },
-  {
-    "id": 9,
-    "arabicText": "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
-    "transliteration": "La ilaha illa anta subhanaka inni kuntu mina adh-dhalimin",
-    "translation": "There is no god but You, Glory be to You, indeed I have been among the wrongdoers",
-    "count": 40,
-    "reference": "سورة الأنبياء - آية 87",
-    "benefits": "دعوة ذي النون، ما دعا بها مسلم في شيء قط إلا استجاب الله له"
-  },
-  {
-    "id": 10,
-    "arabicText": "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
-    "transliteration": "Hasbiyallahu la ilaha illa huwa, alayhi tawakkaltu wa huwa Rabbul Arshil Azeem",
-    "translation": "Allah is sufficient for me. There is no god but He. In Him I have placed my trust and He is Lord of the Mighty Throne",
-    "count": 7,
-    "reference": "رواه أبو داود",
-    "benefits": "من قالها سبع مرات صباحاً ومساءً كفاه الله ما أهمه"
-  },
-  {
-    "id": 11,
-    "arabicText": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ، وَأَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ",
-    "transliteration": "Allahumma inni a'udhu bika minal-hammi wal-hazan, wa a'udhu bika minal-ajzi wal-kasal, wa a'udhu bika minal-jubni wal-bukhl, wa a'udhu bika min ghalabatid-dayni wa qahrir-rijal",
-    "translation": "O Allah, I seek refuge in You from worry and grief, from helplessness and laziness, from cowardice and miserliness, and from being overcome by debt and overpowered by men",
-    "count": 3,
-    "reference": "رواه البخاري",
-    "benefits": "دعاء الكرب والضيق"
+    "id": 4,
+    "title": {
+      "ar": "الصلاة على النبي ﷺ",
+      "en": "Blessings on the Prophet ﷺ"
+    },
+    "arabicText": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
+    "count": 1,
+    "translation": "O Allah, send blessings on Muhammad and the family of Muhammad as You sent blessings on the family of Ibrahim; You are Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad as You blessed the family of Ibrahim; You are Praiseworthy, Glorious.",
+    "hadith": [
+      "5377",
+      "65928"
+    ]
   },
   {
     "id": 12,
     "arabicText": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
-    "transliteration": "Rabbana aatina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina adhaban-nar",
-    "translation": "Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire",
-    "count": 7,
-    "reference": "سورة البقرة - آية 201",
-    "benefits": "أكثر دعاء النبي ﷺ"
+    "count": 1,
+    "translation": "Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.",
+    "hadith": [
+      "5502"
+    ],
+    "transliteration": "Rabbana aatina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina adhaban-nar"
   },
   {
-    "id": 13,
-    "arabicText": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
-    "transliteration": "Allahumma a'inni ala dhikrika wa shukrika wa husni ibadatik",
-    "translation": "O Allah, help me to remember You, thank You, and worship You properly",
-    "count": 3,
-    "reference": "رواه أبو داود والنسائي",
-    "benefits": "وصية النبي ﷺ لمعاذ بن جبل"
+    "id": 7,
+    "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
+    "count": 1,
+    "translation": "O Allah, I ask You for pardon and well-being in this world and the Hereafter.",
+    "hadith": [
+      "targhib-659",
+      "2932"
+    ],
+    "transliteration": "Allahumma inni as'alukal afwa wal aafiyah fid-dunya wal-akhirah"
   },
   {
     "id": 14,
-    "arabicText": "اللَّهُمَّ أَصْلِحْ لِي دِينِي الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي",
-    "transliteration": "Allahumma aslih li deeni alladhi huwa ismatu amri, wa aslih li dunyaya allati fiha ma'ashi, wa aslih li akhirati allati fiha ma'adi",
-    "translation": "O Allah, rectify for me my religion which is the safeguard of my affairs, and rectify for me my worldly life wherein is my livelihood, and rectify for me my Hereafter to which is my return",
+    "arabicText": "اللَّهُمَّ أَصْلِحْ لِي دِينِي الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ",
     "count": 1,
-    "reference": "رواه مسلم",
-    "benefits": "دعاء جامع لخير الدنيا والآخرة"
+    "translation": "O Allah, set right my religion, which safeguards my affairs; set right my worldly life, in which I live; and set right my Hereafter, to which I return. Make life an increase for me in every good, and make death a rest for me from every evil.",
+    "hadith": [
+      "5482"
+    ]
+  },
+  {
+    "id": 18,
+    "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى، وَالْعَفَافَ وَالْغِنَى",
+    "count": 1,
+    "translation": "O Allah, I ask You for guidance, piety, restraint and freedom from need.",
+    "hadith": [
+      "3596"
+    ]
   },
   {
     "id": 15,
     "arabicText": "اللَّهُمَّ اهْدِنِي وَسَدِّدْنِي",
-    "transliteration": "Allahumma-hdini wa saddidni",
-    "translation": "O Allah, guide me and grant me success",
-    "count": 3,
-    "reference": "رواه مسلم",
-    "benefits": "طلب الهداية والتوفيق من الله"
-  },
-  {
-    "id": 16,
-    "arabicText": "رَبِّ زِدْنِي عِلْمًا",
-    "transliteration": "Rabbi zidni ilma",
-    "translation": "My Lord, increase me in knowledge",
-    "count": 7,
-    "reference": "سورة طه - آية 114",
-    "benefits": "طلب زيادة العلم النافع"
-  },
-  {
-    "id": 17,
-    "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
-    "transliteration": "Allahumma inni as'aluka ilman nafi'a, wa rizqan tayyiba, wa amalan mutaqabbala",
-    "translation": "O Allah, I ask You for beneficial knowledge, good provision, and accepted deeds",
     "count": 1,
-    "reference": "رواه ابن ماجه",
-    "benefits": "دعاء بعد صلاة الفجر"
+    "translation": "O Allah, guide me and keep me on the straight course.",
+    "hadith": [
+      "5915"
+    ],
+    "transliteration": "Allahumma-hdini wa saddidni"
   },
   {
-    "id": 18,
-    "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى",
-    "transliteration": "Allahumma inni as'alukal-huda wat-tuqa wal-afafa wal-ghina",
-    "translation": "O Allah, I ask You for guidance, piety, chastity, and self-sufficiency",
-    "count": 3,
-    "reference": "رواه مسلم",
-    "benefits": "جمع أفضل ما يُسأل الله"
+    "id": 21,
+    "arabicText": "يَا مُقَلِّبَ القُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ",
+    "count": 1,
+    "translation": "O Turner of hearts, keep my heart firm upon Your religion.",
+    "hadith": [
+      "3142"
+    ]
+  },
+  {
+    "id": 13,
+    "arabicText": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+    "count": 1,
+    "translation": "O Allah, help me to remember You, to thank You and to worship You well.",
+    "hadith": [
+      "3518"
+    ],
+    "transliteration": "Allahumma a'inni ala dhikrika wa shukrika wa husni ibadatik"
+  },
+  {
+    "id": 22,
+    "arabicText": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ، وَتَحَوُّلِ عَافِيَتِكَ، وَفُجَاءَةِ نِقْمَتِكَ، وَجَمِيعِ سَخَطِكَ",
+    "count": 1,
+    "translation": "O Allah, I seek refuge in You from the loss of Your favour, the withdrawal of Your protection, the suddenness of Your punishment, and all that displeases You.",
+    "hadith": [
+      "5488"
+    ]
+  },
+  {
+    "id": 23,
+    "arabicText": "اللَّهُمَّ آتِ نَفْسِي تَقْوَاهَا، وَزَكِّهَا أَنْتَ خَيْرُ مَنْ زَكَّاهَا، أَنْتَ وَلِيُّهَا وَمَوْلَاهَا، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ، وَمِنْ قَلْبٍ لَا يَخْشَعُ، وَمِنْ نَفْسٍ لَا تَشْبَعُ، وَمِنْ دَعْوَةٍ لَا يُسْتَجَابُ لَهَا",
+    "count": 1,
+    "translation": "O Allah, give my soul its piety and purify it; You are the best to purify it, You are its Guardian and its Master. O Allah, I seek refuge in You from knowledge that does not benefit, a heart that is not humble, a soul that is never satisfied, and a prayer that is not answered.",
+    "hadith": [
+      "5878"
+    ]
+  },
+  {
+    "id": 24,
+    "arabicText": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ مُنْكَرَاتِ الأَخْلَاقِ وَالأَعْمَالِ وَالأَهْوَاءِ",
+    "count": 1,
+    "translation": "O Allah, I seek refuge in You from evil character, evil deeds and evil desires.",
+    "hadith": [
+      "5329"
+    ]
+  },
+  {
+    "id": 25,
+    "arabicText": "رَبِّ اغْفِرْ لِي خَطِيئَتِي وَجَهْلِي، وَإِسْرَافِي فِي أَمْرِي كُلِّهِ، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي، اللَّهُمَّ اغْفِرْ لِي خَطَايَايَ، وَعَمْدِي وَجَهْلِي وَهَزْلِي، وَكُلُّ ذَلِكَ عِنْدِي، اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، أَنْتَ المُقَدِّمُ وَأَنْتَ المُؤَخِّرُ، وَأَنْتَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    "count": 1,
+    "translation": "My Lord, forgive me my error, my ignorance, my excess in all my affairs, and what You know better than I. O Allah, forgive me my mistakes, what I did on purpose, in ignorance and in jest; all of that is with me. O Allah, forgive me what I have sent ahead and what I have left behind, what I have hidden and what I have done openly. You are the One who brings forward and the One who puts back, and You have power over all things.",
+    "hadith": [
+      "5483"
+    ]
+  },
+  {
+    "id": 28,
+    "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنَ الْخَيْرِ كُلِّهِ، عَاجِلِهِ وَآجِلِهِ، مَا عَلِمْتُ مِنْهُ وَمَا لَمْ أَعْلَمْ، وَأَعُوذُ بِكَ مِنَ الشَّرِّ كُلِّهِ، عَاجِلِهِ وَآجِلِهِ، مَا عَلِمْتُ مِنْهُ وَمَا لَمْ أَعْلَمْ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ خَيْرِ مَا سَأَلَكَ عَبْدُكَ وَنَبِيُّكَ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا عَاذَ بِهِ عَبْدُكَ وَنَبِيُّكَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ، وَمَا قَرَّبَ إِلَيْهَا مِنْ قَوْلٍ أَوْ عَمَلٍ، وَأَعُوذُ بِكَ مِنَ النَّارِ، وَمَا قَرَّبَ إِلَيْهَا مِنْ قَوْلٍ أَوْ عَمَلٍ، وَأَسْأَلُكَ أَنْ تَجْعَلَ كُلَّ قَضَاءٍ قَضَيْتَهُ لِي خَيْرًا",
+    "count": 1,
+    "translation": "O Allah, I ask You for all that is good, sooner or later, what I know of it and what I do not know, and I seek refuge in You from all that is evil, sooner or later, what I know of it and what I do not know. O Allah, I ask You for the good that Your servant and Prophet asked You for, and I seek refuge in You from the evil from which Your servant and Prophet sought refuge. O Allah, I ask You for Paradise and for every word or deed that brings me near to it, and I seek refuge in You from the Fire and from every word or deed that brings me near to it, and I ask You to make every decree You have decreed for me good.",
+    "hadith": [
+      "5487"
+    ]
   },
   {
     "id": 19,
     "arabicText": "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ، وَارْحَمْنِي إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ",
-    "transliteration": "Allahumma inni dhalamtu nafsi dhulman kathira, wa la yaghfirudh-dhunuba illa anta, faghfir li maghfiratan min indik, warhamni innaka antal Ghafurur-Rahim",
-    "translation": "O Allah, I have wronged myself greatly, and none forgives sins but You. Grant me forgiveness from You and have mercy on me. Indeed, You are the Forgiving, the Merciful",
-    "count": 3,
-    "reference": "رواه البخاري ومسلم",
-    "benefits": "دعاء علّمه النبي ﷺ لأبي بكر الصديق"
+    "count": 1,
+    "translation": "O Allah, I have wronged myself greatly, and none forgives sins but You, so grant me forgiveness from You and have mercy on me; You are the Forgiving, the Merciful.",
+    "hadith": [
+      "65461"
+    ],
+    "transliteration": "Allahumma inni dhalamtu nafsi dhulman kathira, wa la yaghfirudh-dhunuba illa anta, faghfir li maghfiratan min indik, warhamni innaka antal Ghafurur-Rahim"
+  },
+  {
+    "id": 9,
+    "title": {
+      "ar": "دعوة ذي النون",
+      "en": "The prayer of Yunus"
+    },
+    "arabicText": "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+    "count": 1,
+    "translation": "There is no god but You. Glory be to You; I have been one of the wrongdoers.",
+    "hadith": [
+      "65919"
+    ],
+    "transliteration": "La ilaha illa anta subhanaka inni kuntu mina adh-dhalimin"
+  },
+  {
+    "id": 8,
+    "arabicText": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ",
+    "count": 1,
+    "translation": "O Ever-Living, O Sustainer of all, by Your mercy I seek help.",
+    "hadith": [
+      "tirmidhi-3524"
+    ]
+  },
+  {
+    "id": 11,
+    "arabicText": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ",
+    "count": 1,
+    "translation": "O Allah, I seek refuge in You from worry and grief, from inability and laziness, from miserliness and cowardice, from the weight of debt and from being overpowered by people.",
+    "hadith": [
+      "bukhari-6363"
+    ]
   },
   {
     "id": 20,
     "arabicText": "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
-    "transliteration": "Allahummak-fini bi-halalika an haramik, wa aghnini bi-fadlika amman siwak",
-    "translation": "O Allah, suffice me with what You have made lawful against what You have made unlawful, and enrich me by Your bounty from depending on anyone other than You",
-    "count": 3,
-    "reference": "رواه الترمذي",
-    "benefits": "دعاء لسداد الدين وطلب الرزق الحلال"
+    "count": 1,
+    "translation": "O Allah, let what You have made lawful suffice me from what You have forbidden, and by Your grace free me from needing anyone but You.",
+    "hadith": [
+      "5884"
+    ],
+    "transliteration": "Allahummak-fini bi-halalika an haramik, wa aghnini bi-fadlika amman siwak"
+  },
+  {
+    "id": 17,
+    "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+    "count": 1,
+    "note": {
+      "ar": "بعد صلاة الفجر",
+      "en": "After the Fajr prayer"
+    },
+    "translation": "O Allah, I ask You for beneficial knowledge, good provision and accepted deeds.",
+    "hadith": [
+      "ibnmajah-925"
+    ],
+    "transliteration": "Allahumma inni as'aluka ilman nafi'a, wa rizqan tayyiba, wa amalan mutaqabbala"
+  },
+  {
+    "id": 16,
+    "verses": "20:114",
+    "arabicText": "رَبِّ زِدْنِى عِلْمًۭا",
+    "count": 1,
+    "translation": "My Lord, increase me in knowledge.",
+    "transliteration": "Rabbi zidni ilma"
+  },
+  {
+    "id": 10,
+    "verses": "9:129",
+    "arabicText": "حَسْبِىَ ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ۖ عَلَيْهِ تَوَكَّلْتُ ۖ وَهُوَ رَبُّ ٱلْعَرْشِ ٱلْعَظِيمِ",
+    "count": 1,
+    "translation": "Allah is sufficient for me. There is no god but Him. In Him I have put my trust, and He is the Lord of the mighty Throne."
   }
 ]

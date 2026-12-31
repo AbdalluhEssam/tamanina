@@ -34,6 +34,30 @@ class PageGeometry {
     ];
   }
 
+  /// The verse at [point] (in image pixels), or the closest one within about a
+  /// line of it. Lines do not touch, so a finger can land between two.
+  int? verseAt(Offset point) {
+    int? closest;
+    var distance = height / 24;
+    for (final verse in verses) {
+      for (final rect in rectsFor(verse)) {
+        if (rect.contains(point)) return verse;
+        final gap =
+            (Offset(
+                      point.dx.clamp(rect.left, rect.right),
+                      point.dy.clamp(rect.top, rect.bottom),
+                    ) -
+                    point)
+                .distance;
+        if (gap < distance) {
+          distance = gap;
+          closest = verse;
+        }
+      }
+    }
+    return closest;
+  }
+
   static Rect _rect(List<dynamic> line, int from, int to) {
     final top = (line[0] as num).toDouble();
     final bottom = (line[1] as num).toDouble();

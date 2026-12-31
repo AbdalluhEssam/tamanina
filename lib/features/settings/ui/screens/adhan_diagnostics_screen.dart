@@ -206,6 +206,24 @@ class _AdhanDiagnosticsScreenState extends State<AdhanDiagnosticsScreen>
       ),
       _row(
         context,
+        ok: data['exactAlarmsAllowed'] == true,
+        ar: 'المنبّهات الدقيقة مسموحة',
+        en: 'Exact alarms allowed',
+        detailAr: data['exactAlarmsAllowed'] == true
+            ? null
+            : 'بدون إذن «المنبّهات والتذكيرات» قد يتأخر الأذان، ويُشغَّل كصوت إشعار يتوقف عند سحب الإشعارات.',
+        detailEn: data['exactAlarmsAllowed'] == true
+            ? null
+            : 'Without “Alarms & reminders” the adhan can be late, and it plays as a notification sound that stops when you open the shade.',
+        actionAr: 'السماح',
+        actionEn: 'Allow',
+        action: () async {
+          await sl<NotificationServiceEnhanced>().requestExactPrayerAlarms();
+          await _refresh();
+        },
+      ),
+      _row(
+        context,
         ok: alarmVolume >= alarmMax * AdhanNativeBridge.lowAlarmVolume,
         ar: 'صوت المنبّه مرتفع',
         en: 'Alarm volume is up',

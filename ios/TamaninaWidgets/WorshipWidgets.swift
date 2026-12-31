@@ -3,9 +3,9 @@
 import SwiftUI
 import WidgetKit
 
-private let sharedGroup = "group.com.abdalluh.tamanina"
+let sharedGroup = "group.com.abdalluh.tamanina"
 
-private enum WidgetStyle {
+enum WidgetStyle {
     // Matches the app's WorshipPalette.
     static let deepPine = Color(red: 13.0 / 255, green: 47.0 / 255, blue: 39.0 / 255)
     static let shade = Color(red: 5.0 / 255, green: 30.0 / 255, blue: 25.0 / 255)
@@ -100,10 +100,10 @@ private let remembranceItems: [DhikrItem] = [
         translation: "Glory and praise be to Allah, as many times as His creation, to His satisfaction, the weight of His Throne, and the ink of His words"
     ),
     DhikrItem(
-        text: "اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+        text: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
         category: "دُعَاءُ لَيْلَةِ الْقَدْرِ",
         categoryEn: "Seeking Pardon",
-        translation: "O Allah, You are Pardoning and Generous, so pardon me"
+        translation: "O Allah, You are Pardoning and love to pardon, so pardon me"
     ),
     DhikrItem(
         text: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
@@ -146,8 +146,16 @@ private enum ContentKind {
 
     var families: [WidgetFamily] {
         switch self {
-        case .prayer, .remembrance: return [.systemSmall, .systemMedium]
-        default: return [.systemSmall]
+        case .prayer:
+            guard #available(iOS 16.0, iOSApplicationExtension 16.0, *) else {
+                return [.systemSmall, .systemMedium]
+            }
+            return [.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline]
+        case .remembrance: return [.systemSmall, .systemMedium]
+        case .tasbeeh: return [.systemSmall]
+        // These only opened a screen. No family keeps them out of the gallery,
+        // while the ones already on a Home Screen are still served.
+        case .morning, .evening, .quran: return []
         }
     }
 
@@ -163,7 +171,7 @@ private enum ContentKind {
     }
 }
 
-private struct Snapshot: Decodable {
+struct Snapshot: Decodable {
     struct Prayer: Decodable {
         let name: String
         let at: Double
@@ -174,14 +182,32 @@ private struct Snapshot: Decodable {
     let zone: String
     let city: String
     let prayers: [Prayer]
+    /// Last night's Isha, the current prayer until Fajr.
+    var previous: Prayer?
 
     var arabic: Bool { language == "ar" }
-    var locale: Locale { Locale(identifier: language) }
+    /// Arabic with the digits the app uses, whichever its iOS version prefers.
+    var locale: Locale { Locale(identifier: arabic ? "ar@numbers=latn" : language) }
     var timeZone: TimeZone { TimeZone(identifier: zone) ?? .autoupdatingCurrent }
     var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         return calendar
+    }
+
+    /// A prayer time the way the phone shows its clock. [short] drops AM and PM.
+    func clock(_ date: Date, short: Bool = false) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = timeZone
+        let hourFormat = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .autoupdatingCurrent)
+        let twelve = hourFormat?.contains("a") == true
+        if short {
+            formatter.dateFormat = twelve ? "h:mm" : "H:mm"
+        } else {
+            formatter.setLocalizedDateFormatFromTemplate(twelve ? "ahmm" : "Hmm")
+        }
+        return formatter.string(from: date)
     }
 
     static func load() -> Snapshot {
@@ -311,7 +337,7 @@ private struct WorshipProvider: TimelineProvider {
     }
 }
 
-private struct WidgetSurface: View {
+struct WidgetSurface: View {
     var body: some View {
         LinearGradient(
             colors: [WidgetStyle.deepPine, WidgetStyle.shade],
@@ -336,14 +362,77 @@ private struct WorshipCard: View {
     let kind: ContentKind
 
     var body: some View {
-        GeometryReader { geometry in
-            WorshipCanvas(entry: entry, kind: kind,
-                          metrics: WidgetMetrics(wide: family == .systemMedium, size: geometry.size))
+        Group {
+            if #available(iOS 16.0, iOSApplicationExtension 16.0, *), family.isAccessory {
+                LockScreenPrayer(entry: entry, family: family)
+            } else {
+                GeometryReader { geometry in
+                    WorshipCanvas(entry: entry, kind: kind,
+                                  metrics: WidgetMetrics(wide: family == .systemMedium, size: geometry.size))
+                }
+            }
         }
         .environment(\.locale, entry.snapshot.locale)
         .environment(\.layoutDirection, entry.snapshot.arabic ? .rightToLeft : .leftToRight)
         .widgetURL(kind.url)
-        .widgetSurface()
+        .widgetSurface(plain: family.isAccessory)
+    }
+}
+
+/// The next prayer on the Lock Screen: its name, its time and the time left.
+@available(iOS 16.0, iOSApplicationExtension 16.0, *)
+private struct LockScreenPrayer: View {
+    let entry: WorshipEntry
+    let family: WidgetFamily
+
+    private var snapshot: Snapshot { entry.snapshot }
+    private var arabic: Bool { snapshot.arabic }
+
+    var body: some View {
+        if let next = DaySchedule(snapshot: snapshot, now: entry.date).next {
+            switch family {
+            case .accessoryCircular:
+                ProgressView(timerInterval: start(of: next)...next.date, countsDown: true) {
+                    EmptyView()
+                } currentValueLabel: {
+                    VStack(spacing: 0) {
+                        Text(next.name).font(.system(size: 12, weight: .semibold))
+                        Text(snapshot.clock(next.date, short: true)).font(.system(size: 11).monospacedDigit())
+                    }
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
+                }
+                .progressViewStyle(.circular)
+                .widgetAccentable()
+            case .accessoryInline:
+                Text(verbatim: "\(next.name) \(snapshot.clock(next.date))")
+            default:
+                VStack(alignment: .leading, spacing: 1) {
+                    Label(arabic ? "الصلاة القادمة" : "Next prayer", systemImage: "clock")
+                        .font(.system(size: 12, weight: .medium))
+                        .widgetAccentable()
+                    Text(verbatim: "\(next.name) \(snapshot.clock(next.date))")
+                        .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                        .minimumScaleFactor(0.8)
+                    Text(timerInterval: entry.date...next.date, pauseTime: next.date, countsDown: true)
+                        .font(.system(size: 14).monospacedDigit())
+                        .multilineTextAlignment(.leading)
+                }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+        } else {
+            Text(arabic ? "افتح طمأنينة" : "Open Tamanina")
+                .font(.system(size: 13, weight: .medium))
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    /// The ring starts full at the prayer before.
+    private func start(of next: Snapshot.Prayer) -> Date {
+        let last = snapshot.prayers.last { $0.date < next.date }?.date ?? snapshot.previous?.date
+        return min(last ?? entry.date, entry.date)
     }
 }
 
@@ -554,14 +643,7 @@ private struct PrayerContent: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private func format(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = snapshot.locale
-        formatter.timeZone = snapshot.timeZone
-        let hourFormat = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .autoupdatingCurrent)
-        formatter.setLocalizedDateFormatFromTemplate(hourFormat?.contains("a") == true ? "ahmm" : "Hmm")
-        return formatter.string(from: date)
-    }
+    private func format(_ date: Date) -> String { snapshot.clock(date) }
 }
 
 private struct DhikrContent: View {
@@ -630,7 +712,7 @@ private struct ShortcutContent: View {
                 WidgetLabel(text: kind.name(arabic: arabic), symbol: symbol)
                 Spacer(minLength: 5)
                 if kind == .tasbeeh {
-                    Text(entry.tasbeeh.formatted())
+                    Text(verbatim: String(entry.tasbeeh))
                         .font(.system(size: metrics.short ? 32 : 37, weight: .semibold).monospacedDigit())
                         .foregroundStyle(WidgetStyle.gold)
                         .worshipAccent()
@@ -715,6 +797,7 @@ private struct QuranWidget: Widget {
 struct TamaninaWidgets: WidgetBundle {
     var body: some Widget {
         PrayerWidget()
+        StreakWidget()
         RemembranceWidget()
         TasbeehWidget()
         MorningWidget()
@@ -723,7 +806,7 @@ struct TamaninaWidgets: WidgetBundle {
     }
 }
 
-private extension WidgetConfiguration {
+extension WidgetConfiguration {
     func useCustomMargins() -> some WidgetConfiguration {
         if #available(iOS 17.0, iOSApplicationExtension 17.0, *) {
             return contentMarginsDisabled()
@@ -733,7 +816,7 @@ private extension WidgetConfiguration {
     }
 }
 
-private extension View {
+extension View {
     @ViewBuilder
     func worshipAccent() -> some View {
         if #available(iOS 16.0, iOSApplicationExtension 16.0, *) {
@@ -743,12 +826,24 @@ private extension View {
         }
     }
 
+    /// The shared pine surface. The Lock Screen draws its own.
     @ViewBuilder
-    func widgetSurface() -> some View {
+    func widgetSurface(plain: Bool = false) -> some View {
         if #available(iOS 17.0, iOSApplicationExtension 17.0, *) {
-            containerBackground(for: .widget) { WidgetSurface() }
+            containerBackground(for: .widget) {
+                if plain { Color.clear } else { WidgetSurface() }
+            }
+        } else if plain {
+            self
         } else {
             background(WidgetSurface())
         }
+    }
+}
+
+extension WidgetFamily {
+    var isAccessory: Bool {
+        guard #available(iOS 16.0, iOSApplicationExtension 16.0, *) else { return false }
+        return self == .accessoryCircular || self == .accessoryRectangular || self == .accessoryInline
     }
 }

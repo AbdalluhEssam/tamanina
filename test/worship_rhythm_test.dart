@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:tamanina/features/ramadan/ramadan_screen.dart';
+import 'package:tamanina/features/ramadan/data/ramadan_period.dart';
 import 'package:tamanina/features/statistics/data/worship_activity.dart';
 
 void main() {

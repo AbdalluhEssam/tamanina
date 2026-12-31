@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
+import '../calendar/hijri_day.dart';
 import '../settings/settings_repository.dart' as settings_repo;
 import 'location_service.dart';
 
@@ -151,6 +152,7 @@ typedef _PrayerDayKey = ({
   String country,
   adhan.CalculationMethod method,
   adhan.Madhab madhab,
+  int hijriShift,
 });
 
 /// خدمة أوقات الصلاة المحسّنة
@@ -470,6 +472,7 @@ class PrayerServiceEnhanced {
       country: countryName,
       method: _getAdhanMethod(countryName, zone.name),
       madhab: _getAdhanMadhab(),
+      hijriShift: HijriDay.shift.value,
     );
     if (_cachedDays[key] case final cached?) {
       _cachedTimes = cached;
@@ -502,7 +505,7 @@ class PrayerServiceEnhanced {
       final now = tz.TZDateTime.now(zone);
 
       // Calculate Hijri date
-      final hijriDate = _calculateHijriDate(date);
+      final hijriDate = HijriDay.of(date).label(arabic: true);
       final gregorianDate = DateFormat('EEEE, d MMMM yyyy', 'ar').format(date);
 
       final result = DailyPrayerTimes(
@@ -676,67 +679,6 @@ class PrayerServiceEnhanced {
       timeUntil: timeUntil,
       timeSince: timeSince,
     );
-  }
-
-  /// حساب التاريخ الهجري
-  /// Calculate Hijri date
-  String _calculateHijriDate(DateTime date) {
-    try {
-      final hijriMonths = [
-        'محرم',
-        'صفر',
-        'ربيع الأول',
-        'ربيع الثاني',
-        'جمادى الأولى',
-        'جمادى الآخرة',
-        'رجب',
-        'شعبان',
-        'رمضان',
-        'شوال',
-        'ذو القعدة',
-        'ذو الحجة',
-      ];
-
-      final jd = _gregorianToJulian(date.year, date.month, date.day);
-      final hijri = _julianToHijri(jd);
-
-      return '${hijri['day']} ${hijriMonths[hijri['month']! - 1]} ${hijri['year']}';
-    } catch (e) {
-      return '';
-    }
-  }
-
-  int _gregorianToJulian(int year, int month, int day) {
-    if (month <= 2) {
-      year -= 1;
-      month += 12;
-    }
-    final a = year ~/ 100;
-    final b = 2 - a + a ~/ 4;
-    return (365.25 * (year + 4716)).floor() +
-        (30.6001 * (month + 1)).floor() +
-        day +
-        b -
-        1524;
-  }
-
-  Map<String, int> _julianToHijri(int jd) {
-    final l = jd - 1948440 + 10632;
-    final n = ((l - 1) / 10631).floor();
-    final l2 = l - 10631 * n + 354;
-    final j =
-        ((10985 - l2) / 5316).floor() * ((50 * l2) / 17719).floor() +
-        (l2 / 5670).floor() * ((43 * l2) / 15238).floor();
-    final l3 =
-        l2 -
-        ((30 - j) / 15).floor() * ((17719 * j) / 50).floor() -
-        (j / 16).floor() * ((15238 * j) / 43).floor() +
-        29;
-    final month = ((24 * l3) / 709).floor();
-    final day = l3 - ((709 * month) / 24).floor();
-    final year = 30 * n + j - 30;
-
-    return {'year': year, 'month': month, 'day': day};
   }
 
   /// الحصول على الوقت المتبقي للصلاة التالية

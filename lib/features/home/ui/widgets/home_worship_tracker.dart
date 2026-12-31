@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
+import '../../../statistics/data/streak.dart';
 import '../../../statistics/data/worship_activity.dart';
+import '../../../statistics/ui/widgets/streak_flame.dart';
+import '../../../statistics/ui/widgets/streak_week.dart';
 import 'home_visuals.dart';
 
 class HomeWorshipTracker extends StatelessWidget {
@@ -13,6 +16,7 @@ class HomeWorshipTracker extends StatelessWidget {
     required this.onOpenQuran,
     required this.onOpenTasbeeh,
     required this.onOpenStatistics,
+    required this.onOpenStreak,
   });
 
   final DateTime today;
@@ -20,6 +24,7 @@ class HomeWorshipTracker extends StatelessWidget {
   final VoidCallback onOpenQuran;
   final VoidCallback onOpenTasbeeh;
   final VoidCallback onOpenStatistics;
+  final VoidCallback onOpenStreak;
 
   @override
   Widget build(BuildContext context) {
@@ -106,47 +111,21 @@ class HomeWorshipTracker extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 4,
-                  child: _SummaryAction(
-                    icon: Icons.date_range_outlined,
-                    label: appText(context, 'أيام متتالية', 'Day streak'),
-                    value: MaterialLocalizations.of(
-                      context,
-                    ).formatDecimal(WorshipLog.currentStreak(date: today)),
-                    onTap: onOpenStatistics,
+            _StreakRow(streak: Streak.read(today), onTap: onOpenStreak),
+            const SizedBox(height: 3),
+            Divider(height: 1, color: colors.border),
+            const SizedBox(height: 3),
+            _SummaryAction(
+              icon: focus?.icon ?? Icons.check_circle_outline_rounded,
+              label: appText(context, 'هدف اليوم', "Today's goal"),
+              value:
+                  focus?.goal ??
+                  appText(
+                    context,
+                    'أكملت أهداف اليوم',
+                    'Daily goals complete',
                   ),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  flex: 6,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: BorderDirectional(
-                        start: BorderSide(color: colors.border),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 4),
-                      child: _SummaryAction(
-                        icon: focus?.icon ?? Icons.check_circle_outline_rounded,
-                        label: appText(context, 'هدف اليوم', "Today's goal"),
-                        value:
-                            focus?.goal ??
-                            appText(
-                              context,
-                              'أكملت أهداف اليوم',
-                              'Daily goals complete',
-                            ),
-                        onTap: focus?.onTap ?? onOpenStatistics,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              onTap: focus?.onTap ?? onOpenStatistics,
             ),
             const SizedBox(height: 3),
             Divider(height: 1, color: colors.border),
@@ -172,6 +151,74 @@ class HomeWorshipTracker extends StatelessWidget {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The flame, the number of days and this week, leading to the streak screen.
+class _StreakRow extends StatelessWidget {
+  const _StreakRow({required this.streak, required this.onTap});
+
+  final Streak streak;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HomePalette.of(context);
+    final text = Theme.of(context).textTheme;
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final number = MaterialLocalizations.of(
+      context,
+    ).formatDecimal(streak.length);
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+            final summary = Row(
+              children: [
+                StreakFlame(size: 38, framed: false, lit: streak.todayDone),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        daysLabel(streak.length, number, arabic: arabic),
+                        style: text.titleMedium?.copyWith(
+                          color: colors.ink,
+                          fontWeight: FontWeight.w800,
+                          height: 1.25,
+                        ),
+                      ),
+                      Text(
+                        appText(context, 'ثباتي', 'My streak'),
+                        style: text.bodySmall?.copyWith(
+                          color: colors.muted,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+            final week = StreakWeek(streak: streak, compact: true);
+            return constraints.maxWidth < 300 * scale
+                ? Column(children: [summary, const SizedBox(height: 8), week])
+                : Row(
+                    children: [
+                      Expanded(flex: 4, child: summary),
+                      const SizedBox(width: 6),
+                      Expanded(flex: 7, child: week),
+                    ],
+                  );
+          },
         ),
       ),
     );

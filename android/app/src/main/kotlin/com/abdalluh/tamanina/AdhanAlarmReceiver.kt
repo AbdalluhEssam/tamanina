@@ -6,9 +6,11 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.media.AudioManager
 import android.os.Build
 import android.os.PowerManager
+import android.os.UserManager
 import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
@@ -45,12 +47,29 @@ internal data class AdhanAlarm(
     }
 }
 
+/**
+ * Preferences that can be read before the first unlock after a restart. A phone
+ * that updates itself overnight is still locked at Fajr, and must sound anyway.
+ */
+private fun bootPreferences(context: Context, name: String): SharedPreferences {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+        return context.getSharedPreferences(name, Context.MODE_PRIVATE)
+    }
+    val storage = context.createDeviceProtectedStorageContext()
+    val target = storage.getSharedPreferences(name, Context.MODE_PRIVATE)
+    // Earlier versions kept these where they need the phone to be unlocked.
+    if (target.all.isEmpty() && context.getSystemService(UserManager::class.java).isUserUnlocked) {
+        storage.moveSharedPreferencesFrom(context, name)
+        return storage.getSharedPreferences(name, Context.MODE_PRIVATE)
+    }
+    return target
+}
+
 /** Keeps the last few adhan outcomes so the app can show why nothing played. */
 internal object AdhanLog {
     private const val KEY = "log"
 
-    private fun prefs(context: Context) =
-        context.getSharedPreferences("tamanina_adhan_log", Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = bootPreferences(context, "tamanina_adhan_log")
 
     fun record(context: Context, message: String) {
         runCatching {
@@ -77,9 +96,20 @@ internal object AdhanAlarms {
     const val EVENT_ID = "eventId"
     const val EVENT_TIME = "eventTime"
     private const val QUEUE = "queue"
+    private const val EXACT = "exact"
 
-    private fun prefs(context: Context) =
-        context.getSharedPreferences("tamanina_adhan_alarms", Context.MODE_PRIVATE)
+    /** The shortest window Android accepts for an inexact alarm. */
+    private const val AWAKE_WINDOW_MS = 10 * 60_000L
+    private const val AWAKE_OFFSET = 1_000_000
+
+    private fun prefs(context: Context) = bootPreferences(context, "tamanina_adhan_alarms")
+
+    /**
+     * Whether the alarms can ring on time and start playback by themselves. New
+     * installs on Android 14 and later start without this permission.
+     */
+    fun exactAllowed(context: Context): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+        context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
 
     private fun parse(payload: String): List<AdhanAlarm> {
         val json = JSONArray(payload)
@@ -95,8 +125,13 @@ internal object AdhanAlarms {
 
     fun replace(context: Context, payload: String): List<Int> {
         val previous = saved(context).associateBy { it.id }
-        val next = parse(payload).filter { it.at > System.currentTimeMillis() }
-        val active = next.filter { event -> previous[event.id] == event || schedule(context, event) }
+        val now = System.currentTimeMillis()
+        val next = parse(payload).filter { it.at > now }
+        val intact = isIntact(context, previous.values.filter { it.at > now })
+        val active = next.filter { event ->
+            (intact && previous[event.id] == event) || schedule(context, event)
+        }
+        prefs(context).edit().putBoolean(EXACT, exactAllowed(context)).apply()
         val ids = active.map { it.id }.toSet()
         // A refresh of the prayer plan must not cancel a test the user just started.
         val test = previous[TEST_ID]?.takeIf { it.at > System.currentTimeMillis() }
@@ -106,10 +141,22 @@ internal object AdhanAlarms {
         return active.map { it.id }
     }
 
+    /**
+     * Whether the saved alarms are still registered with Android. It drops them
+     * all when the app is force-stopped, which some phones do by themselves, and
+     * when the exact-alarm permission changes.
+     */
+    private fun isIntact(context: Context, future: Collection<AdhanAlarm>): Boolean {
+        val first = future.minByOrNull { it.at } ?: return true
+        return prefs(context).getBoolean(EXACT, false) == exactAllowed(context) &&
+            pending(context, first.id) != null
+    }
+
     fun restore(context: Context) {
         val future = saved(context).filter { it.at > System.currentTimeMillis() }
         future.forEach { schedule(context, it) }
         save(context, future)
+        prefs(context).edit().putBoolean(EXACT, exactAllowed(context)).apply()
     }
 
     fun consume(context: Context, intent: Intent): AdhanAlarm? {
@@ -118,31 +165,49 @@ internal object AdhanAlarms {
         val at = intent.getLongExtra(EVENT_TIME, -1)
         val event = queue.firstOrNull { it.id == id && it.at == at } ?: return null
         save(context, queue.filterNot { it.id == id })
+        cancel(context, id)
         return event
     }
 
     private fun intent(context: Context) =
         Intent(context, AdhanAlarmReceiver::class.java).setAction(FIRE)
 
-    /**
-     * Uses an alarm-clock alarm, which needs no exact-alarm permission, fires in
-     * Doze, and lets the service start and play in the background.
-     */
-    private fun schedule(context: Context, event: AdhanAlarm): Boolean {
-        val operation = PendingIntent.getBroadcast(
-            context, event.id, intent(context).putExtra(EVENT_ID, event.id)
+    private fun operation(context: Context, event: AdhanAlarm, code: Int = event.id) =
+        PendingIntent.getBroadcast(
+            context, code, intent(context).putExtra(EVENT_ID, event.id)
                 .putExtra(EVENT_TIME, event.at),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+
+    /**
+     * Uses an alarm-clock alarm, which fires on time in Doze and lets the service
+     * start and play in the background.
+     *
+     * Without the exact-alarm permission Android refuses it. Two plain alarms then
+     * share the work, and whichever comes first is used: one keeps to ten minutes
+     * while the phone is awake, the other still fires in Doze but may be an hour
+     * late. The adhan then plays as the sound of a notification.
+     */
+    private fun schedule(context: Context, event: AdhanAlarm): Boolean {
+        val operation = operation(context, event)
         val show = PendingIntent.getActivity(
             context, 0,
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val alarms = context.getSystemService(AlarmManager::class.java)
         return runCatching {
-            context.getSystemService(AlarmManager::class.java)
-                .setAlarmClock(AlarmManager.AlarmClockInfo(event.at, show), operation)
+            if (exactAllowed(context)) {
+                pending(context, event.id + AWAKE_OFFSET)?.let(alarms::cancel)
+                alarms.setAlarmClock(AlarmManager.AlarmClockInfo(event.at, show), operation)
+            } else {
+                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, event.at, operation)
+                alarms.setWindow(
+                    AlarmManager.RTC_WAKEUP, event.at, AWAKE_WINDOW_MS,
+                    operation(context, event, event.id + AWAKE_OFFSET),
+                )
+            }
         }.onFailure { AdhanLog.record(context, "schedule failed: ${it.javaClass.simpleName}") }.isSuccess
     }
 
@@ -171,7 +236,6 @@ internal object AdhanAlarms {
     }
 
     fun diagnostics(context: Context): Map<String, Any?> {
-        val alarms = context.getSystemService(AlarmManager::class.java)
         val notifications = context.getSystemService(NotificationManager::class.java)
         val audio = context.getSystemService(AudioManager::class.java)
         val power = context.getSystemService(PowerManager::class.java)
@@ -181,7 +245,7 @@ internal object AdhanAlarms {
             "model" to Build.MODEL,
             "sdk" to Build.VERSION.SDK_INT,
             "notificationsEnabled" to notifications.areNotificationsEnabled(),
-            "exactAlarmsAllowed" to (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()),
+            "exactAlarmsAllowed" to exactAllowed(context),
             "fullScreenAllowed" to (Build.VERSION.SDK_INT < 34 || notifications.canUseFullScreenIntent()),
             "interruptionFilter" to notifications.currentInterruptionFilter,
             "ringerMode" to audio.ringerMode,
@@ -194,30 +258,41 @@ internal object AdhanAlarms {
         )
     }
 
+    private fun pending(context: Context, id: Int): PendingIntent? = PendingIntent.getBroadcast(
+        context, id, intent(context),
+        PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+    )
+
     private fun cancel(context: Context, id: Int) {
-        val operation = PendingIntent.getBroadcast(
-            context, id, intent(context),
-            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
-        ) ?: return
-        context.getSystemService(AlarmManager::class.java).cancel(operation)
-        operation.cancel()
+        for (code in listOf(id, id + AWAKE_OFFSET)) {
+            val operation = pending(context, code) ?: continue
+            context.getSystemService(AlarmManager::class.java).cancel(operation)
+            operation.cancel()
+        }
     }
 }
 
 class AdhanAlarmReceiver : BroadcastReceiver() {
+    private companion object {
+        /** After this the adhan is no longer a call to prayer, only a reminder. */
+        const val PLAY_WITHIN_SECONDS = 180
+        const val REMIND_WITHIN_SECONDS = 30 * 60
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_LOCKED_BOOT_COMPLETED, Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
             AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> AdhanAlarms.restore(context)
             AdhanAlarms.FIRE -> {
-                val event = AdhanAlarms.consume(context, intent)
-                if (event == null) {
-                    AdhanLog.record(context, "alarm fired but its event was missing")
-                    return
-                }
+                // The second of two inexact alarms finds its prayer already handled.
+                val event = AdhanAlarms.consume(context, intent) ?: return
                 val lateSeconds = (System.currentTimeMillis() - event.at) / 1000
-                if (lateSeconds > 180) {
-                    AdhanLog.record(context, "alarm for ${event.title} skipped: ${lateSeconds}s late")
+                if (lateSeconds > PLAY_WITHIN_SECONDS) {
+                    AdhanLog.record(context, "alarm for ${event.title} came ${lateSeconds}s late: no adhan")
+                    if (lateSeconds <= REMIND_WITHIN_SECONDS) {
+                        AdhanPlaybackService.showAlert(context, event, withSound = false)
+                    }
                     return
                 }
                 val canPlay = AdhanPlaybackService.canPlaySound(context)

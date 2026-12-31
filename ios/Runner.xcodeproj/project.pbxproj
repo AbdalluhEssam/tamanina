@@ -13,6 +13,7 @@
 		1499E120E48641D6538710CC /* TamaninaWidgets.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 384B773BB471279DD9CFB52F /* TamaninaWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		33757A68EF4DDCD01A156BD3 /* WorshipWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBC4FA98BE7251BC9E4F8613 /* WorshipWidgets.swift */; };
+		5A7C1E0B9D4F42A6B8E30C11 /* StreakWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7C1E0B9D4F42A6B8E30C12 /* StreakWidget.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		86F7B971D28340EDA1BF2CA1 /* Artwork in Resources */ = {isa = PBXBuildFile; fileRef = 86F7B972D28340EDA1BF2CA1 /* Artwork */; };
@@ -104,6 +105,7 @@
 		E072F0012ADB2D05F2942599 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F202D4D5D04D859093FC8B4B /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		FBC4FA98BE7251BC9E4F8613 /* WorshipWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorshipWidgets.swift; sourceTree = "<group>"; };
+		5A7C1E0B9D4F42A6B8E30C12 /* StreakWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StreakWidget.swift; sourceTree = "<group>"; };
 		FD9448A81BB64BD2A5CDD542 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		FD9448A81BB64BD2A5CDD544 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		FD9448A81BB64BD2A5CDD547 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -239,6 +241,7 @@
 				E072F0012ADB2D05F2942599 /* Info.plist */,
 				BA3CD7D0734D35328FB47619 /* TamaninaWidgets.entitlements */,
 				FBC4FA98BE7251BC9E4F8613 /* WorshipWidgets.swift */,
+				5A7C1E0B9D4F42A6B8E30C12 /* StreakWidget.swift */,
 				FD9448A81BB64BD2A5CDD544 /* PrivacyInfo.xcprivacy */,
 				86F7B972D28340EDA1BF2CA1 /* Artwork */,
 			);
@@ -510,6 +513,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				33757A68EF4DDCD01A156BD3 /* WorshipWidgets.swift in Sources */,
+				5A7C1E0B9D4F42A6B8E30C11 /* StreakWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

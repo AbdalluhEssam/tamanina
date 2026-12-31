@@ -119,13 +119,36 @@
         </receiver>
 
         <receiver
+            android:name=".StreakWidgetProvider"
+            android:label="@string/worship_widget_streak"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/worship_widget_streak_info" />
+        </receiver>
+
+        <!-- Keeps the prayer times notification right after a restart, an update
+             or a change of the clock. -->
+        <receiver
+            android:name=".PrayerBoardReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".MorningWidgetProvider"
             android:label="@string/worship_widget_morning"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/worship_widget_shortcut_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/worship_widget_retired_info" />
         </receiver>
 
         <receiver
@@ -135,7 +158,7 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/worship_widget_shortcut_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/worship_widget_retired_info" />
         </receiver>
 
         <receiver
@@ -145,7 +168,7 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/worship_widget_shortcut_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/worship_widget_retired_info" />
         </receiver>
 
         <!-- Receiver for boot completed (to reschedule notifications) -->
@@ -164,8 +187,14 @@
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
             android:exported="false" />
 
-        <receiver android:name=".AdhanAlarmReceiver" android:exported="false">
+        <!-- Direct boot: an adhan must also sound after a restart, before the
+             phone has been unlocked for the first time. -->
+        <receiver
+            android:name=".AdhanAlarmReceiver"
+            android:directBootAware="true"
+            android:exported="false">
             <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
@@ -174,6 +203,7 @@
 
         <service
             android:name=".AdhanPlaybackService"
+            android:directBootAware="true"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 

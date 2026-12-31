@@ -18,6 +18,7 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -30,7 +31,8 @@ enum class WorshipWidgetKind(val route: String, val label: Int) {
     TASBEEH("sebha", R.string.worship_widget_tasbeeh),
     MORNING("azkar/morning", R.string.worship_widget_morning),
     EVENING("azkar/evening", R.string.worship_widget_evening),
-    QURAN("quran", R.string.worship_widget_quran)
+    QURAN("quran", R.string.worship_widget_quran),
+    STREAK("streak", R.string.worship_widget_streak)
 }
 
 class DhikrWidgetProvider : WorshipWidgetProvider() {
@@ -39,6 +41,10 @@ class DhikrWidgetProvider : WorshipWidgetProvider() {
 
 class TasbeehWidgetProvider : WorshipWidgetProvider() {
     override val kind = WorshipWidgetKind.TASBEEH
+}
+
+class StreakWidgetProvider : WorshipWidgetProvider() {
+    override val kind = WorshipWidgetKind.STREAK
 }
 
 class MorningWidgetProvider : WorshipWidgetProvider() {
@@ -70,7 +76,7 @@ open class WorshipWidgetProvider : AppWidgetProvider() {
         super.onReceive(context, intent)
         if (intent.action == refresh) {
             val manager = AppWidgetManager.getInstance(context)
-            for (kind in listOf(WorshipWidgetKind.PRAYER, WorshipWidgetKind.DHIKR)) {
+            for (kind in clockKinds) {
                 update(context, manager, kind, widgetIds(context, manager, kind))
             }
         }
@@ -88,12 +94,22 @@ open class WorshipWidgetProvider : AppWidgetProvider() {
         scheduleRefresh(context, manager, state(context), System.currentTimeMillis())
     }
 
-    private data class Prayer(val name: String, val at: Long)
+    internal data class Prayer(val name: String, val at: Long)
 
-    private data class Snapshot(
+    /** [previous] is last night's Isha, the current prayer until Fajr. */
+    internal data class Snapshot(
         val arabic: Boolean,
         val zone: TimeZone,
-        val prayers: List<Prayer>
+        val prayers: List<Prayer>,
+        val previous: Prayer?
+    )
+
+    /** Dates are yyyy-MM-dd. The streak survives [aliveUntil] without new worship. */
+    private data class Streak(
+        val length: Int,
+        val aliveUntil: String,
+        val done: Set<String>,
+        val excused: Set<String>
     )
 
     private data class WidgetSize(val width: Float, val height: Float) {
@@ -105,13 +121,18 @@ open class WorshipWidgetProvider : AppWidgetProvider() {
         private const val refresh = "com.abdalluh.tamanina.widget.REFRESH"
         private const val payloadKey = "snapshot"
         private const val tasbeehKey = "tasbeeh_count"
+        private const val streakKey = "streak"
+        /** Widgets that change with the time of day. */
+        private val clockKinds =
+            listOf(WorshipWidgetKind.PRAYER, WorshipWidgetKind.DHIKR, WorshipWidgetKind.STREAK)
         private val providers = mapOf(
             WorshipWidgetKind.PRAYER to WorshipWidgetProvider::class.java,
             WorshipWidgetKind.DHIKR to DhikrWidgetProvider::class.java,
             WorshipWidgetKind.TASBEEH to TasbeehWidgetProvider::class.java,
             WorshipWidgetKind.MORNING to MorningWidgetProvider::class.java,
             WorshipWidgetKind.EVENING to EveningWidgetProvider::class.java,
-            WorshipWidgetKind.QURAN to QuranWidgetProvider::class.java
+            WorshipWidgetKind.QURAN to QuranWidgetProvider::class.java,
+            WorshipWidgetKind.STREAK to StreakWidgetProvider::class.java
         )
         private val remembrance = listOf(
             "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ" to "In the remembrance of Allah do hearts find rest",
@@ -126,7 +147,7 @@ open class WorshipWidgetProvider : AppWidgetProvider() {
             "رَضِيتُ بِاللَّهِ رَبّاً، وَبِالإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ رَسُولاً" to "I am pleased with Allah as my Lord, Islam as my religion",
             "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ" to "O Allah, help me remember You, thank You, and worship You well",
             "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ" to "In the name of Allah, with whose name nothing on earth or in heaven can harm. He is the All-Hearing, the All-Knowing.",
-            "اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي" to "O Allah, You are Pardoning and Generous, so pardon me",
+            "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي" to "O Allah, You are Pardoning and love to pardon, so pardon me",
             "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ" to "Our Lord, grant us good in this world and the Hereafter, and protect us from the punishment of the Fire.",
             "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ" to "There is no god but Allah alone, having no partner",
             "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي" to "My Lord, expand for me my chest and ease my task",
@@ -152,6 +173,15 @@ open class WorshipWidgetProvider : AppWidgetProvider() {
                 }
             }
             scheduleRefresh(context, manager, snapshot, now)
+            PrayerBoard.refresh(context)
+        }
+
+        fun publishStreak(context: Context, payload: String) {
+            val storage = prefs(context)
+            if (storage.getString(streakKey, null) == payload) return
+            storage.edit().putString(streakKey, payload).apply()
+            val manager = AppWidgetManager.getInstance(context)
+            update(context, manager, WorshipWidgetKind.STREAK, widgetIds(context, manager, WorshipWidgetKind.STREAK))
         }
 
         fun publishTasbeeh(context: Context, count: Int) {
@@ -169,7 +199,19 @@ open class WorshipWidgetProvider : AppWidgetProvider() {
         private fun widgetIds(context: Context, manager: AppWidgetManager, kind: WorshipWidgetKind) =
             manager.getAppWidgetIds(component(context, kind))
 
-        private fun state(context: Context): Snapshot {
+        /** Formats prayer times the way the phone shows its clock. */
+        internal fun clock(context: Context, snapshot: Snapshot): SimpleDateFormat {
+            val locale = if (snapshot.arabic) Locale.forLanguageTag("ar") else Locale.ENGLISH
+            val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
+            return SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+                .apply {
+                    timeZone = snapshot.zone
+                    // Older Android writes Arabic times in Eastern digits; the app does not.
+                    numberFormat = NumberFormat.getIntegerInstance(Locale.ENGLISH).apply { isGroupingUsed = false }
+                }
+        }
+
+        internal fun state(context: Context): Snapshot {
             val json = prefs(context).getString(payloadKey, null)?.let {
                 runCatching { JSONObject(it) }.getOrNull()
             }
@@ -177,16 +219,29 @@ open class WorshipWidgetProvider : AppWidgetProvider() {
                 ?: Locale.getDefault().language
             val zone = json?.optString("zone")?.takeIf { it.isNotEmpty() }
                 ?.let(TimeZone::getTimeZone) ?: TimeZone.getDefault()
+            fun prayer(item: JSONObject?): Prayer? {
+                val at = item?.optLong("at") ?: return null
+                val name = item.optString("name")
+                return if (at > 0 && name.isNotBlank()) Prayer(name, at) else null
+            }
             val list = json?.optJSONArray("prayers")
-            val prayers = buildList {
-                for (index in 0 until (list?.length() ?: 0)) {
-                    val item = list?.optJSONObject(index) ?: continue
-                    val at = item.optLong("at")
-                    val name = item.optString("name")
-                    if (at > 0 && name.isNotBlank()) add(Prayer(name, at))
-                }
-            }.sortedBy { it.at }
-            return Snapshot(language == "ar", zone, prayers)
+            val prayers = (0 until (list?.length() ?: 0))
+                .mapNotNull { prayer(list?.optJSONObject(it)) }.sortedBy { it.at }
+            return Snapshot(language == "ar", zone, prayers, prayer(json?.optJSONObject("previous")))
+        }
+
+        private fun streak(context: Context): Streak {
+            val json = prefs(context).getString(streakKey, null)?.let {
+                runCatching { JSONObject(it) }.getOrNull()
+            }
+            fun dates(key: String): Set<String> {
+                val list = json?.optJSONArray(key) ?: return emptySet()
+                return (0 until list.length()).map(list::getString).toSet()
+            }
+            return Streak(
+                json?.optInt("length") ?: 0, json?.optString("aliveUntil").orEmpty(),
+                dates("days"), dates("excused")
+            )
         }
 
         private fun update(
@@ -196,7 +251,7 @@ open class WorshipWidgetProvider : AppWidgetProvider() {
             val snapshot = state(context)
             val now = System.currentTimeMillis()
             for (id in ids) render(context, manager, id, kind, snapshot, now)
-            if (kind == WorshipWidgetKind.PRAYER || kind == WorshipWidgetKind.DHIKR) {
+            if (kind in clockKinds) {
                 scheduleRefresh(context, manager, snapshot, now)
             }
         }
@@ -207,9 +262,7 @@ open class WorshipWidgetProvider : AppWidgetProvider() {
                 context, 0, Intent(context, WorshipWidgetProvider::class.java).setAction(refresh),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val prayerIds = widgetIds(context, manager, WorshipWidgetKind.PRAYER)
-            val dhikrIds = widgetIds(context, manager, WorshipWidgetKind.DHIKR)
-            if (prayerIds.isEmpty() && dhikrIds.isEmpty()) {
+            if (clockKinds.all { widgetIds(context, manager, it).isEmpty() }) {
                 alarms.cancel(intent)
                 return
             }
@@ -243,9 +296,7 @@ open class WorshipWidgetProvider : AppWidgetProvider() {
             }
             val next = snapshot.prayers.firstOrNull { it.at > now }
             val locale = if (snapshot.arabic) Locale.forLanguageTag("ar") else Locale.ENGLISH
-            val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
-            val formatter = SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
-                .apply { timeZone = snapshot.zone }
+            val formatter = clock(context, snapshot)
             val open = PendingIntent.getActivity(
                 context, id,
                 Intent(Intent.ACTION_VIEW, Uri.parse("tamanina://open/${kind.route}"), context, MainActivity::class.java)
@@ -258,14 +309,20 @@ open class WorshipWidgetProvider : AppWidgetProvider() {
                 val wide = size.isWide(fontScale)
                 val roomy = size.isRoomy(fontScale)
                 val arabic = snapshot.arabic
-                val shortcut = kind != WorshipWidgetKind.DHIKR && kind != WorshipWidgetKind.PRAYER
-                val layoutId = if (shortcut) R.layout.worship_widget_shortcut else R.layout.worship_widget
+                val shortcut = kind !in clockKinds
+                val layoutId = when {
+                    kind == WorshipWidgetKind.STREAK -> R.layout.worship_widget_streak
+                    shortcut -> R.layout.worship_widget_shortcut
+                    else -> R.layout.worship_widget
+                }
                 return RemoteViews(context.packageName, layoutId).apply {
                     val direction = if (arabic) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
                     setInt(android.R.id.background, "setLayoutDirection", direction)
                     setOnClickPendingIntent(android.R.id.background, open)
                     if (shortcut) {
                         bindShortcut(context, this, kind, locale, arabic)
+                    } else if (kind == WorshipWidgetKind.STREAK) {
+                        bindStreak(context, this, streak(context), arabic, now, size, fontScale)
                     } else {
                         setOnClickPendingIntent(R.id.widget_content, open)
                         setOnClickPendingIntent(R.id.widget_schedule, open)
@@ -333,6 +390,89 @@ open class WorshipWidgetProvider : AppWidgetProvider() {
             }
             views.setImageViewResource(R.id.widget_shortcut_icon, icon)
             views.setTextViewText(R.id.widget_shortcut_label, context.createConfigurationContext(configuration).getString(kind.label))
+        }
+
+        private fun bindStreak(
+            context: Context, views: RemoteViews, streak: Streak, arabic: Boolean, now: Long,
+            size: WidgetSize, fontScale: Float
+        ) {
+            val week = size.width >= 230 * fontScale && size.height >= 96 * fontScale
+            val beside = size.width >= 270 * fontScale
+            val above = !beside && size.height >= (if (week) 235 else 172) * fontScale
+            // The app counts days by the phone's own calendar, not the prayer city's.
+            val key = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
+            val today = key.format(Date(now))
+            val done = today in streak.done
+            val length = if (today <= streak.aliveUntil) streak.length else 0
+            val flame = if (done) R.drawable.worship_icon_flame else R.drawable.worship_icon_flame_dim
+            views.setImageViewResource(R.id.widget_streak_flame, flame)
+            views.setImageViewResource(R.id.widget_streak_flame_wide, flame)
+            views.setImageViewResource(R.id.widget_streak_flame_top, flame)
+            views.setViewVisibility(R.id.widget_streak_niche, if (beside) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_streak_niche_top, if (above) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_streak_flame, if (week || above) View.GONE else View.VISIBLE)
+            val tall = size.height >= 150 * fontScale
+            views.setTextViewTextSize(R.id.widget_streak_count, TypedValue.COMPLEX_UNIT_SP, if (above || tall) 38f else 32f)
+            if (beside && tall && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                fun resize(view: Int, width: Float, height: Float) {
+                    views.setViewLayoutWidth(view, width, TypedValue.COMPLEX_UNIT_DIP)
+                    views.setViewLayoutHeight(view, height, TypedValue.COMPLEX_UNIT_DIP)
+                }
+                val height = (size.height * 0.56f).coerceAtMost(118f)
+                resize(R.id.widget_streak_niche, height / 1.18f, height)
+                resize(R.id.widget_streak_flame_wide, height * 0.385f, height * 0.51f)
+            }
+            views.setViewVisibility(R.id.widget_streak_week, if (week) View.VISIBLE else View.GONE)
+            views.setTextViewText(R.id.widget_streak_count, length.toString())
+            views.setTextViewText(R.id.widget_streak_unit, dayUnit(length, arabic))
+            views.setTextViewText(
+                R.id.widget_streak_message,
+                when {
+                    done -> if (arabic) "نورك مضيء اليوم" else "Your light is burning"
+                    length > 0 -> if (arabic) "حافظ على نورك اليوم" else "Keep your light burning"
+                    else -> if (arabic) "ابدأ ثباتك اليوم" else "Start your streak today"
+                }
+            )
+            views.setContentDescription(
+                android.R.id.background,
+                if (arabic) "ثباتي: $length ${dayUnit(length, true)}" else "Streak: $length days"
+            )
+            if (!week) return
+            views.removeAllViews(R.id.widget_streak_week)
+            val names = SimpleDateFormat("EEE", if (arabic) Locale.forLanguageTag("ar") else Locale.ENGLISH)
+            val firstDay = if (arabic) Calendar.SATURDAY else Calendar.SUNDAY
+            val day = Calendar.getInstance().apply {
+                timeInMillis = now
+                add(Calendar.DAY_OF_MONTH, -((get(Calendar.DAY_OF_WEEK) - firstDay + 7) % 7))
+            }
+            repeat(7) {
+                val date = key.format(day.time)
+                val name = names.format(day.time).let { if (arabic) it.removePrefix("ال") else it }
+                val cell = RemoteViews(context.packageName, R.layout.worship_widget_streak_day)
+                val mark = when {
+                    date in streak.done -> R.drawable.worship_day_done
+                    date in streak.excused -> R.drawable.worship_day_excused
+                    date == today -> R.drawable.worship_day_open
+                    else -> R.drawable.worship_day_idle
+                }
+                cell.setTextViewText(R.id.widget_streak_day_name, name)
+                cell.setImageViewResource(R.id.widget_streak_day_mark, mark)
+                val state = if (date !in streak.done) "" else if (arabic) "، تم" else ", done"
+                cell.setContentDescription(R.id.widget_streak_day, name + state)
+                if (date == today) {
+                    cell.setTextColor(R.id.widget_streak_day_name, context.getColor(R.color.worship_widget_ink))
+                }
+                views.addView(R.id.widget_streak_week, cell)
+                day.add(Calendar.DAY_OF_MONTH, 1)
+            }
+        }
+
+        private fun dayUnit(count: Int, arabic: Boolean) = when {
+            !arabic -> if (count == 1) "day" else "days"
+            count == 2 -> "يومان"
+            count % 100 in 3..10 -> "أيام"
+            count % 100 >= 11 -> "يومًا"
+            else -> "يوم"
         }
 
         private fun bindDhikr(views: RemoteViews, snapshot: Snapshot, now: Long, compact: Boolean) {

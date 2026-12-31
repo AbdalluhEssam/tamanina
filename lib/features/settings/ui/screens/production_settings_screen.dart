@@ -23,73 +23,72 @@ class ProductionSettingsScreen extends StatelessWidget {
     if (android && sl.isRegistered<HomeWidgetsService>()) {
       final selected = await showAppSheet<HomeWidgetKind>(
         context,
-        (sheetContext) => SafeArea(
-          top: false,
-          child: FractionallySizedBox(
-            heightFactor: .67,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppSheetHeading(
-                  title: appText(
-                    context,
-                    'ويدجت الشاشة الرئيسية',
-                    'Home-screen widgets',
-                  ),
+        (sheetContext) => SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppSheetHeading(
+                horizontalPadding: 4,
+                title: appText(
+                  context,
+                  'ويدجت الشاشة الرئيسية',
+                  'Home-screen widgets',
                 ),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                    children: [
-                      for (final (kind, icon, ar, en) in const [
-                        (
-                          HomeWidgetKind.prayer,
-                          Icons.schedule_outlined,
-                          'مواقيت الصلاة',
-                          'Prayer times',
-                        ),
-                        (
-                          HomeWidgetKind.dhikr,
-                          Icons.auto_stories_outlined,
-                          'لحظة للذِّكر',
-                          'Moment of dhikr',
-                        ),
-                        (
-                          HomeWidgetKind.tasbeeh,
-                          Icons.fingerprint_rounded,
-                          'السبحة',
-                          'Tasbeeh',
-                        ),
-                        (
-                          HomeWidgetKind.morning,
-                          Icons.wb_twilight_rounded,
-                          'أذكار الصباح',
-                          'Morning adhkar',
-                        ),
-                        (
-                          HomeWidgetKind.evening,
-                          Icons.nights_stay_outlined,
-                          'أذكار المساء',
-                          'Evening adhkar',
-                        ),
-                        (
-                          HomeWidgetKind.quran,
-                          Icons.menu_book_outlined,
-                          'القرآن',
-                          'Quran',
-                        ),
-                      ])
-                        ListTile(
-                          leading: Icon(icon),
-                          title: Text(appText(context, ar, en)),
-                          trailing: const Icon(Icons.add_rounded),
-                          onTap: () => Navigator.pop(sheetContext, kind),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+              AppActionGroup(
+                children: [
+                  for (final (kind, icon, (ar, en), (arUse, enUse)) in const [
+                    (
+                      HomeWidgetKind.prayer,
+                      Icons.schedule_outlined,
+                      ('مواقيت الصلاة', 'Prayer times'),
+                      (
+                        'الصلاة القادمة والوقت المتبقي ومواقيت اليوم',
+                        "The next prayer, the time left and today's times",
+                      ),
+                    ),
+                    (
+                      HomeWidgetKind.streak,
+                      Icons.local_fire_department_outlined,
+                      ('ثباتي', 'My streak'),
+                      (
+                        'عدد أيام ثباتك وعلامات هذا الأسبوع',
+                        'Your days of worship and this week at a glance',
+                      ),
+                    ),
+                    (
+                      HomeWidgetKind.dhikr,
+                      Icons.auto_stories_outlined,
+                      ('لحظة للذِّكر', 'Moment of dhikr'),
+                      (
+                        'ذِكر يتجدّد كل أربع ساعات',
+                        'A remembrance that changes every four hours',
+                      ),
+                    ),
+                    (
+                      HomeWidgetKind.tasbeeh,
+                      Icons.fingerprint_rounded,
+                      ('السبحة', 'Tasbeeh'),
+                      (
+                        'عدد تسبيحك في الدورة الحالية',
+                        'Your count in the current round',
+                      ),
+                    ),
+                  ])
+                    ListTile(
+                      leading: Icon(
+                        icon,
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
+                      title: Text(appText(context, ar, en)),
+                      subtitle: Text(appText(context, arUse, enUse)),
+                      trailing: const Icon(Icons.add_rounded),
+                      onTap: () => Navigator.pop(sheetContext, kind),
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
       );
@@ -113,8 +112,8 @@ class ProductionSettingsScreen extends StatelessWidget {
             )
           : appText(
               context,
-              'اضغط مطولًا على الشاشة الرئيسية. اختر «تعديل» ثم «إضافة ويدجت»، وابحث عن طمأنينة. مرّر لاختيار المواقيت أو الذكر أو القرآن.',
-              'Touch and hold the Home Screen. Tap Edit, then Add Widget, and search for Tamanina. Swipe to choose prayer times, adhkar or Quran.',
+              'اضغط مطولًا على الشاشة الرئيسية. اختر «تعديل» ثم «إضافة ويدجت»، وابحث عن طمأنينة. مرّر لاختيار المواقيت أو ثباتي أو الذِّكر أو السبحة. ولعرض الصلاة القادمة على شاشة القفل، اضغط عليها مطولًا ثم «تخصيص».',
+              'Touch and hold the Home Screen. Tap Edit, then Add Widget, and search for Tamanina. Swipe to choose prayer times, your streak, dhikr or tasbeeh. For the next prayer on the Lock Screen, touch and hold it, then Customize.',
             ),
       action: appText(context, 'تم', 'Done'),
     );

@@ -3,7 +3,9 @@ import 'package:flutter/cupertino.dart'
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../../../core/widgets/quran_text.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
+import '../../data/hifz_lexicon.dart';
 import '../cubit/hifz_state.dart';
 import 'hifz_style.dart';
 
@@ -135,6 +137,101 @@ class HifzPanelButton extends StatelessWidget {
     icon: Icon(icon, size: 19),
     label: Text(label, textAlign: TextAlign.center),
   );
+}
+
+/// The word that was just said wrong, next to its right reading.
+class HifzCorrection extends StatelessWidget {
+  const HifzCorrection({
+    super.key,
+    required this.word,
+    required this.heard,
+    required this.playing,
+    required this.palette,
+    required this.onPlay,
+    required this.onAccept,
+  });
+
+  final HifzWord word;
+
+  /// What was said instead, or null when the word was skipped.
+  final String? heard;
+  final bool playing;
+  final HifzPalette palette;
+  final VoidCallback onPlay;
+  final VoidCallback onAccept;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = Theme.of(context).textTheme;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    const quran = TextStyle(fontFamily: 'Amiri', fontSize: 22, height: 1.5);
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: palette.error.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: palette.error.withValues(alpha: .4)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: appText(context, 'الصواب: ', 'Correct: '),
+                          style: type.bodyMedium?.copyWith(color: muted),
+                        ),
+                        quranSpan(
+                          word.display,
+                          style: quran.copyWith(color: palette.ink),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    heard == null
+                        ? appText(
+                            context,
+                            'لم نسمع هذه الكلمة',
+                            'We did not hear this word',
+                          )
+                        : appText(
+                            context,
+                            'سمعنا: «$heard»',
+                            'We heard: “$heard”',
+                          ),
+                    style: type.bodySmall?.copyWith(color: palette.error),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: onAccept,
+            child: Text(appText(context, 'قلتُها صحيحة', 'I said it right')),
+          ),
+          IconButton.filledTonal(
+            tooltip: appText(
+              context,
+              'استمع للنطق الصحيح',
+              'Hear the correct reading',
+            ),
+            onPressed: playing ? null : onPlay,
+            icon: Icon(
+              playing ? Icons.graphic_eq_rounded : Icons.volume_up_rounded,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Explains what stopped the recitation and what to do about it.

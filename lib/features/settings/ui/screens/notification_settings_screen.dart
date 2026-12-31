@@ -11,6 +11,7 @@ import '../../../../core/audio/audio_catalog.dart';
 import '../../../../core/audio/audio_library.dart';
 import '../../../../core/services/adhan_native_bridge.dart';
 import '../../../../core/services/app_audio_player.dart';
+import '../../../../core/services/home_widgets_service.dart';
 import '../../../../core/services/notification_service_enhanced.dart';
 import '../../../../core/services/reminder_schedule.dart';
 import '../../../../core/services/service_locator.dart';
@@ -18,6 +19,7 @@ import '../../../../core/settings/settings_cubit.dart';
 import '../../../../core/settings/settings_repository.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../../../prayer_times/ui/screens/adhan_screen.dart';
+import '../../../statistics/data/prayer_check_in.dart';
 import 'adhan_diagnostics_screen.dart';
 import 'audio_library_screen.dart';
 import 'production_settings_screen.dart';
@@ -91,6 +93,9 @@ class _NotificationSettingsScreenState
         return;
       }
       await settings.updateNotificationsEnabled(enabled);
+      if (sl.isRegistered<HomeWidgetsService>()) {
+        await sl<HomeWidgetsService>().updatePrayerBoard();
+      }
     } catch (_) {
       if (mounted) {
         _status(
@@ -209,7 +214,65 @@ class _NotificationSettingsScreenState
                   onChanged: _busy ? null : _toggle,
                 ),
               ),
+              const SizedBox(height: 14),
+              Card(
+                child: SwitchListTile.adaptive(
+                  title: Text(
+                    appText(
+                      context,
+                      'سؤال «هل أدّيت الصلاة؟»',
+                      '“Have you prayed?” question',
+                    ),
+                  ),
+                  subtitle: Text(
+                    appText(
+                      context,
+                      'يظهر عند فتح التطبيق ويُسجَّل جوابك في ثباتك.',
+                      'Appears when you open the app and keeps your answer in your streak.',
+                    ),
+                  ),
+                  value: _prefs.getBool(PrayerCheckIn.enabledKey) ?? true,
+                  onChanged: (value) async {
+                    await _prefs.setBool(PrayerCheckIn.enabledKey, value);
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ),
               if (settings.notificationsEnabled) ...[
+                if (Platform.isAndroid) ...[
+                  const SizedBox(height: 14),
+                  Card(
+                    child: SwitchListTile.adaptive(
+                      title: Text(
+                        appText(
+                          context,
+                          'شريط المواقيت في الإشعارات',
+                          'Prayer times in the notification shade',
+                        ),
+                      ),
+                      subtitle: Text(
+                        appText(
+                          context,
+                          'يبقى صامتًا أمامك: الصلاة الحالية والوقت المتبقي للقادمة.',
+                          'Stays silently in view: the current prayer and the time left to the next.',
+                        ),
+                      ),
+                      value:
+                          _prefs.getBool(HomeWidgetsService.prayerBoardKey) ??
+                          true,
+                      onChanged: (value) async {
+                        await _prefs.setBool(
+                          HomeWidgetsService.prayerBoardKey,
+                          value,
+                        );
+                        if (mounted) setState(() {});
+                        if (sl.isRegistered<HomeWidgetsService>()) {
+                          await sl<HomeWidgetsService>().updatePrayerBoard();
+                        }
+                      },
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 Card(
                   child: Column(

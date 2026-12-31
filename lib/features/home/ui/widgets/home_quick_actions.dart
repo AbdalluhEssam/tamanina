@@ -9,7 +9,6 @@ class HomeQuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = HomePalette.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -35,16 +34,48 @@ class HomeQuickActions extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         const _QuranBanner(),
-        const SizedBox(height: 6),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            style: TextButton.styleFrom(foregroundColor: colors.accent),
-            icon: const Icon(Icons.explore_outlined, size: 18),
-            label: Text(appText(context, 'اتجاه القبلة', 'Qibla direction')),
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.qibla),
+        const SizedBox(height: 12),
+        for (final pair in [
+          [
+            (
+              Icons.auto_awesome_outlined,
+              appText(context, 'أذكار وأدعية', 'All adhkar'),
+              AppRoutes.azkar,
+            ),
+            (
+              Icons.explore_outlined,
+              appText(context, 'اتجاه القبلة', 'Qibla'),
+              AppRoutes.qibla,
+            ),
+          ],
+          [
+            (
+              Icons.calendar_month_outlined,
+              appText(context, 'التقويم الهجري', 'Hijri calendar'),
+              AppRoutes.calendar,
+            ),
+            (
+              Icons.volunteer_activism_outlined,
+              appText(context, 'حاسبة الزكاة', 'Zakat'),
+              AppRoutes.zakat,
+            ),
+          ],
+        ])
+          Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 9,
+                children: [
+                  for (final (icon, label, route) in pair)
+                    Expanded(
+                      child: _ToolTile(icon: icon, label: label, route: route),
+                    ),
+                ],
+              ),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -80,6 +111,45 @@ class _AdhkarTile extends StatelessWidget {
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 color: HomePalette.ivory,
                 fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ToolTile extends StatelessWidget {
+  const _ToolTile({
+    required this.icon,
+    required this.label,
+    required this.route,
+  });
+
+  final IconData icon;
+  final String label;
+  final String route;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HomePalette.of(context);
+    return HomePanel(
+      background: colors.raised,
+      onTap: () => Navigator.pushNamed(context, route),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+        child: Row(
+          spacing: 10,
+          children: [
+            Icon(icon, size: 22, color: colors.accent),
+            Expanded(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: colors.ink,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],

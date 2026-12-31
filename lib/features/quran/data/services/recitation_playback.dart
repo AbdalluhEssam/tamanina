@@ -114,6 +114,7 @@ class RecitationPlayback extends BaseAudioHandler {
     required String title,
     required List<AudioSource> sources,
     List<MediaItem>? items,
+    int start = 0,
   }) async {
     final revision = ++_revision;
     final session = await AudioSession.instance;
@@ -122,10 +123,12 @@ class RecitationPlayback extends BaseAudioHandler {
     _items = items ?? const [];
     mediaItem.add(
       _items.isNotEmpty
-          ? _items.first
+          ? _items[start.clamp(0, _items.length - 1)]
           : MediaItem(id: 'mushaf-page-$page', title: title),
     );
-    await _player.setAudioSources(sources).timeout(const Duration(seconds: 15));
+    await _player
+        .setAudioSources(sources, initialIndex: start)
+        .timeout(const Duration(seconds: 15));
   }
 
   void _publishState() => playbackState.add(

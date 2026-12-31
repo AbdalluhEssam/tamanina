@@ -147,13 +147,21 @@ void main() {
     expect(inkOf(tester, 5), isNot(Colors.transparent));
     expect(inkOf(tester, 8), const Color(0xFFB3261E), reason: 'wrong word');
     expect(inkOf(tester, 20), Colors.transparent);
+    // The correction appears under the page at once.
+    expect(find.textContaining('الشكر'), findsOneWidget);
     await shot(tester, '3_listening');
 
     // Tapping the red word offers the right reading.
     await tester.tap(find.byType(HifzWordChip).at(8));
     await tester.pumpAndSettle();
     expect(find.text('استمع للنطق الصحيح'), findsOneWidget);
-    expect(find.textContaining('الشكر'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.textContaining('الشكر'),
+      ),
+      findsOneWidget,
+    );
     await shot(tester, '4_word_sheet');
     await tester.tap(find.text('استمع للنطق الصحيح'));
     await tester.pump(const Duration(milliseconds: 100));

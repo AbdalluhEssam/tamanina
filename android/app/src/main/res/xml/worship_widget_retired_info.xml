@@ -1,0 +1,19 @@
+<!-- Widgets that only open a screen are no longer offered. Hiding them from the
+     picker keeps the ones people already placed working. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:initialLayout="@layout/worship_widget_shortcut"
+    android:minWidth="128dp"
+    android:minHeight="118dp"
+    android:minResizeWidth="114dp"
+    android:minResizeHeight="106dp"
+    android:maxResizeWidth="230dp"
+    android:maxResizeHeight="230dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:previewImage="@mipmap/ic_launcher"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="hide_from_picker"
+    tools:targetApi="28" />

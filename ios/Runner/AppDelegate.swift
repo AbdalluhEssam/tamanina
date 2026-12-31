@@ -91,6 +91,16 @@ import app_links
         result(nil)
         return
       }
+      if call.method == "publishStreak" {
+        let defaults = UserDefaults(suiteName: group) ?? .standard
+        if let payload = call.arguments as? String,
+           defaults.string(forKey: "worship_widget_streak") != payload {
+          defaults.set(payload, forKey: "worship_widget_streak")
+          WidgetCenter.shared.reloadTimelines(ofKind: "TamaninaStreak")
+        }
+        result(nil)
+        return
+      }
       guard call.method == "publish" else {
         result(FlutterMethodNotImplemented)
         return
@@ -121,6 +131,7 @@ import app_links
     let adhan: Bool
     // Optional so queues saved by earlier versions still decode.
     let soundName: String?
+    let body: String?
 
     var date: Date { Date(timeIntervalSince1970: Double(at) / 1000) }
   }
@@ -207,6 +218,7 @@ import app_links
       if alert.date <= Date() { continue }
       let content = UNMutableNotificationContent()
       content.title = alert.title
+      if let body = alert.body { content.body = body }
       if alert.sound {
         let adhanSound = alert.soundName ?? "adhan_alert.caf"
         content.sound = alert.adhan ? UNNotificationSound(named: UNNotificationSoundName(adhanSound)) : .default
@@ -259,7 +271,7 @@ private final class WidgetSceneLinks: NSObject, FlutterSceneLifeCycleDelegate {
   private func handle(_ contexts: Set<UIOpenURLContext>) -> Bool {
     guard let url = contexts.map(\.url).first(where: {
       $0.scheme == "tamanina" && $0.host == "open" &&
-        ["/prayer-times", "/azkar", "/azkar/morning", "/azkar/evening", "/sebha", "/quran"].contains($0.path)
+        ["/prayer-times", "/azkar", "/azkar/morning", "/azkar/evening", "/sebha", "/quran", "/streak", "/ramadan"].contains($0.path)
     }) else { return false }
     AppLinks.shared.handleLink(url: url)
     return true

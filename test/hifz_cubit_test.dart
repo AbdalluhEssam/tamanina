@@ -192,6 +192,43 @@ void main() {
     expect(cubit.state.hint, isNull);
   });
 
+  test(
+    'a wrong word is corrected on screen and its audio made ready',
+    () async {
+      await open();
+      await cubit.start();
+      final said = [
+        ...page1Words().take(4),
+        'كتاب',
+        ...page1Words().skip(5).take(4),
+      ];
+      speech.say(said.join(' '), isFinal: true);
+      expect(cubit.state.states[4], HifzWordState.mistake);
+      expect(cubit.state.correction, 4);
+      expect(audio.prepared, ['1:2:1'], reason: 'the clip of the wrong word');
+      expect(audio.played, isEmpty, reason: 'reading aloud is off by default');
+
+      await cubit.accept(4);
+      expect(cubit.state.correction, isNull);
+    },
+  );
+
+  test('a wrong word is recited at once when that is switched on', () async {
+    await open();
+    await cubit.setCorrectAloud(true);
+    await cubit.start();
+    final said = [
+      ...page1Words().take(4),
+      'كتاب',
+      ...page1Words().skip(5).take(4),
+    ];
+    speech.say(said.join(' '), isFinal: true);
+    await _pump();
+    expect(audio.played, ['1:2:1']);
+    expect(cubit.state.phase, HifzPhase.listening, reason: 'it goes on after');
+    expect(speech.starts, 2);
+  });
+
   test('retry hides a wrong word and listening continues there', () async {
     await open();
     await cubit.start();

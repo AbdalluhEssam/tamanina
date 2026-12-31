@@ -148,6 +148,22 @@ void main() {
       expect(file!.phrases, isNull);
     });
 
+    test('every built-in reciter has its own id and a known host', () {
+      expect(
+        builtInReciters.map((r) => r.id).toSet().length,
+        builtInReciters.length,
+      );
+      for (final reciter in builtInReciters) {
+        final uri = reciter.verseUri(262, surah: 2, ayah: 255);
+        expect(uri.scheme, 'https');
+        expect(Reciter.hosts, contains(uri.host));
+        expect(
+          uri.pathSegments.last,
+          reciter.folder == null ? '262.mp3' : '002255.mp3',
+        );
+      }
+    });
+
     test('Remote Config can replace the reciter list', () {
       final catalog = AudioCatalog.fromJson(
         jsonEncode({
@@ -165,7 +181,7 @@ void main() {
       expect(catalog.reciters.map((reciter) => reciter.id), ['ar.husary']);
       expect(catalog.reciter('missing').id, 'ar.husary');
       expect(
-        catalog.reciter('ar.husary').verseUri(7).toString(),
+        catalog.reciter('ar.husary').verseUri(7, surah: 1, ayah: 7).toString(),
         'https://cdn.islamic.network/quran/audio/128/ar.husary/7.mp3',
       );
     });

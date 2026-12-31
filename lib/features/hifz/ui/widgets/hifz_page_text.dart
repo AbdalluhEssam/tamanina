@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../../../core/widgets/quran_text.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../../data/hifz_lexicon.dart';
 import '../../domain/hifz_aligner.dart';
@@ -295,7 +296,7 @@ class _Layout {
 
   static double _measure(String text, TextStyle style, TextScaler scaler) {
     final painter = TextPainter(
-      text: TextSpan(text: text, style: style.copyWith(height: 1)),
+      text: quranSpan(text, style: style.copyWith(height: 1)),
       textDirection: TextDirection.rtl,
       textScaler: scaler,
     )..layout();

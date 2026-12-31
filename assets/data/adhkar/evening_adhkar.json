@@ -1,74 +1,197 @@
 [
   {
+    "id": 61,
+    "title": {
+      "ar": "آية الكرسي",
+      "en": "The Verse of the Throne"
+    },
+    "verses": "2:255",
+    "count": 1,
+    "hadith": [
+      "targhib-662"
+    ]
+  },
+  {
+    "id": 62,
+    "title": {
+      "ar": "سورة الإخلاص",
+      "en": "Surah Al-Ikhlas"
+    },
+    "verses": "112:1-4",
+    "count": 3,
+    "hadith": [
+      "6082"
+    ]
+  },
+  {
+    "id": 63,
+    "title": {
+      "ar": "سورة الفلق",
+      "en": "Surah Al-Falaq"
+    },
+    "verses": "113:1-5",
+    "count": 3,
+    "hadith": [
+      "6082"
+    ]
+  },
+  {
+    "id": 64,
+    "title": {
+      "ar": "سورة الناس",
+      "en": "Surah An-Nas"
+    },
+    "verses": "114:1-6",
+    "count": 3,
+    "hadith": [
+      "6082"
+    ]
+  },
+  {
     "id": 11,
     "arabicText": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
-    "transliteration": "Amsaynā wa-amsā l-mulku lillāh, wa-l-ḥamdu lillāh, lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd",
-    "translation": "We have entered the evening and the kingdom belongs to Allah, and all praise is to Allah. None has the right to be worshiped but Allah alone",
     "count": 1,
-    "reference": "مسلم",
-    "benefits": "من قالها حين يمسي أعطي خير تلك الليلة"
+    "translation": "We have entered the evening, and the whole dominion belongs to Allah. Praise be to Allah. There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things. My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.",
+    "hadith": [
+      "3008"
+    ],
+    "transliteration": "Amsaynā wa-amsā l-mulku lillāh, wa-l-ḥamdu lillāh, lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd"
   },
   {
     "id": 12,
     "arabicText": "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",
-    "transliteration": "Allāhumma bika amsaynā wa bika aṣbaḥnā wa bika naḥyā wa bika namūtu wa ilayka l-maṣīr",
-    "translation": "O Allah, by You we enter the evening, and by You we enter the morning, by You we live and by You we die, and to You is the return",
     "count": 1,
-    "reference": "الترمذي",
-    "benefits": "من أذكار المساء المهمة"
+    "translation": "O Allah, by You we enter the evening and by You we enter the morning, by You we live and by You we die, and to You is the final return.",
+    "hadith": [
+      "ibnmajah-3868"
+    ],
+    "transliteration": "Allāhumma bika amsaynā wa bika aṣbaḥnā wa bika naḥyā wa bika namūtu wa ilayka l-maṣīr"
   },
   {
     "id": 13,
-    "arabicText": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
-    "transliteration": "Allāhumma anta rabbī lā ilāha illā anta, khalaqtanī wa-anā ʿabduk, wa-anā ʿalā ʿahdika wa-waʿdika mā staṭaʿt",
-    "translation": "O Allah, You are my Lord, there is no god but You. You created me and I am Your slave",
+    "title": {
+      "ar": "سيد الاستغفار",
+      "en": "The best way to seek forgiveness"
+    },
+    "arabicText": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
     "count": 1,
-    "reference": "البخاري",
-    "benefits": "سيد الاستغفار من قالها موقنا بها فمات من ليلته دخل الجنة"
+    "translation": "O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, and I keep to Your covenant and Your promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favour upon me and I acknowledge my sin to You, so forgive me, for none forgives sins but You.",
+    "hadith": [
+      "5503"
+    ]
+  },
+  {
+    "id": 18,
+    "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+    "count": 1,
+    "translation": "O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion, my worldly life, my family and my wealth. O Allah, cover my faults and calm my fears. O Allah, guard me from before me and behind me, from my right and my left, and from above me, and I seek refuge in Your greatness from being taken from beneath me.",
+    "hadith": [
+      "targhib-659"
+    ]
+  },
+  {
+    "id": 65,
+    "arabicText": "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+    "count": 3,
+    "translation": "In the name of Allah, with whose name nothing on earth or in heaven can harm, and He is the All-Hearing, the All-Knowing.",
+    "hadith": [
+      "6093"
+    ]
+  },
+  {
+    "id": 69,
+    "arabicText": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+    "count": 3,
+    "translation": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
+    "hadith": [
+      "66086"
+    ]
+  },
+  {
+    "id": 66,
+    "arabicText": "اللَّهُمَّ فَاطِرَ السَّمَاوَاتِ وَالأَرْضِ، عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَشَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+    "count": 1,
+    "translation": "O Allah, Originator of the heavens and the earth, Knower of the unseen and the seen, Lord and Sovereign of all things, I bear witness that there is no god but You. I seek refuge in You from the evil of my own soul, from the evil of Satan and his call to associate others with You, and from bringing evil upon myself or upon a Muslim.",
+    "hadith": [
+      "3006"
+    ]
   },
   {
     "id": 14,
-    "arabicText": "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",
-    "transliteration": "Raḍītu billāhi rabbā, wa-bi-l-islāmi dīnā, wa-bi-muḥammadin ṣallā llāhu ʿalayhi wa-sallam nabiyyā",
-    "translation": "I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad (peace be upon him) as my Prophet",
-    "count": 3,
-    "reference": "أبو داود",
-    "benefits": "من قالها ثلاثا كان حقا على الله أن يرضيه يوم القيامة"
+    "arabicText": "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ رَسُولًا",
+    "count": 1,
+    "translation": "I am pleased with Allah as Lord, with Islam as religion, and with Muhammad as Messenger.",
+    "hadith": [
+      "65906"
+    ]
   },
   {
-    "id": 15,
-    "arabicText": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
-    "transliteration": "Subḥāna llāhi wa-bi-ḥamdih",
-    "translation": "Glory is to Allah and praise is to Him",
-    "count": 100,
-    "reference": "مسلم",
-    "benefits": "من قالها مائة مرة حين يصبح وحين يمسي لم يأت أحد يوم القيامة بأفضل مما جاء به"
+    "id": 67,
+    "arabicText": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ",
+    "count": 3,
+    "translation": "O Allah, grant me health in my body. O Allah, grant me health in my hearing. O Allah, grant me health in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and poverty. O Allah, I seek refuge in You from the punishment of the grave. There is no god but You.",
+    "hadith": [
+      "abudawud-5090"
+    ]
+  },
+  {
+    "id": 68,
+    "arabicText": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِيَ كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+    "count": 1,
+    "translation": "O Ever-Living, O Sustainer of all, by Your mercy I seek help: set right all my affairs, and do not leave me to myself for the blink of an eye.",
+    "hadith": [
+      "targhib-661"
+    ]
+  },
+  {
+    "id": 70,
+    "title": {
+      "ar": "خاتمة سورة البقرة",
+      "en": "The end of Surah Al-Baqarah"
+    },
+    "verses": "2:285-286",
+    "count": 1,
+    "note": {
+      "ar": "مرة في الليلة",
+      "en": "Once in the night"
+    },
+    "hadith": [
+      "6274"
+    ]
   },
   {
     "id": 16,
     "arabicText": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
-    "transliteration": "Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd, wa-huwa ʿalā kulli shayʾin qadīr",
-    "translation": "There is no god but Allah alone, with no partner. His is the dominion and His is the praise",
     "count": 10,
-    "reference": "البخاري",
-    "benefits": "من قالها عشر مرات كانت له عدل أربع رقاب"
+    "translation": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things.",
+    "hadith": [
+      "targhib-474"
+    ],
+    "transliteration": "Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd, wa-huwa ʿalā kulli shayʾin qadīr"
+  },
+  {
+    "id": 15,
+    "arabicText": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    "count": 100,
+    "translation": "Glory be to Allah, and praise be to Him.",
+    "hadith": [
+      "muslim-2692"
+    ],
+    "transliteration": "Subḥāna llāhi wa-bi-ḥamdih"
   },
   {
     "id": 17,
     "arabicText": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
-    "transliteration": "Astaghfiru llāha wa-atūbu ilayh",
-    "translation": "I seek the forgiveness of Allah and repent to Him",
     "count": 100,
-    "reference": "البخاري",
-    "benefits": "كان رسول الله يستغفر في المجلس الواحد مائة مرة"
-  },
-  {
-    "id": 18,
-    "arabicText": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
-    "transliteration": "Allāhumma innī asʾaluka l-ʿafwa wa-l-ʿāfiyata fī d-dunyā wa-l-ākhirah",
-    "translation": "O Allah, I ask You for forgiveness and well-being in this world and in the Hereafter",
-    "count": 1,
-    "reference": "ابن ماجه",
-    "benefits": "من أعظم الأدعية الجامعة"
+    "note": {
+      "ar": "مائة مرة في اليوم",
+      "en": "A hundred times a day"
+    },
+    "translation": "I ask Allah for forgiveness and I repent to Him.",
+    "hadith": [
+      "4809",
+      "4808"
+    ],
+    "transliteration": "Astaghfiru llāha wa-atūbu ilayh"
   }
 ]

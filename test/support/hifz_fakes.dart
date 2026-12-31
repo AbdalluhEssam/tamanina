@@ -59,6 +59,7 @@ class FakeSpeech implements HifzSpeech {
 
 class FakeAudio implements HifzClipPlayer {
   final played = <String>[];
+  final prepared = <String>[];
   bool fail = false;
 
   @override
@@ -67,6 +68,10 @@ class FakeAudio implements HifzClipPlayer {
     played.add(word.key);
     return HifzClip.word;
   }
+
+  @override
+  void prepare(Iterable<HifzWord> words) =>
+      prepared.addAll(words.map((word) => word.key));
 
   @override
   Future<void> playVerse(int surah, int ayah) async {}

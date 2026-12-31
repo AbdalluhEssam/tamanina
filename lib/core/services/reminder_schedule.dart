@@ -62,8 +62,8 @@ const dhikrMessages = [
     en: 'We have reached the evening and the kingdom belongs to Allah, and all praise is to Allah',
   ),
   (
-    ar: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
-    en: 'O Allah, You are Pardoning and Generous, You love to pardon, so pardon me',
+    ar: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
+    en: 'O Allah, You are Pardoning, You love to pardon, so pardon me',
   ),
   (
     ar: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',

@@ -9,4 +9,7 @@
     <string name="worship_widget_morning">أذكار الصباح</string>
     <string name="worship_widget_evening">أذكار المساء</string>
     <string name="worship_widget_quran">القرآن</string>
+    <string name="worship_widget_streak">ثباتي</string>
+    <string name="worship_widget_streak_unit">أيام</string>
+    <string name="worship_widget_streak_message">حافظ على نورك اليوم</string>
 </resources>

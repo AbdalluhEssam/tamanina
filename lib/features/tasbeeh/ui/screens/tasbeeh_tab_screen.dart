@@ -8,11 +8,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/content/hadith_library.dart';
 import '../../../../core/services/home_widgets_service.dart';
 import '../../../../core/services/service_locator.dart';
 import '../../../../core/settings/settings_cubit.dart';
 import '../../../../core/widgets/tamanina_ui.dart';
 import '../../../statistics/data/worship_activity.dart';
+import '../../data/tasbeeh_virtue.dart';
+import '../widgets/tasbeeh_complete_sheet.dart';
 
 class TasbeehTabScreen extends StatefulWidget {
   const TasbeehTabScreen({super.key});
@@ -62,6 +65,8 @@ class _TasbeehTabScreenState extends State<TasbeehTabScreen> {
   void initState() {
     super.initState();
     _prefs = sl<SharedPreferences>();
+    // Ready before the first round is completed.
+    unawaited(HadithLibrary.load());
     final saved = _prefs.getStringList(AppConstants.prefKeyTasbeehProgress);
     if (saved != null && saved.length == 3) {
       _phrase = (int.tryParse(saved[0]) ?? 0).clamp(0, _phrases.length - 1);
@@ -220,20 +225,17 @@ class _TasbeehTabScreenState extends State<TasbeehTabScreen> {
     }
   }
 
-  Future<void> _showRoundComplete({int? rounds}) async {
-    final done = rounds ?? _cycles;
-    await showAppPrompt(
-      context,
-      icon: Icons.check_circle_outline_rounded,
-      title: appText(context, 'أكملت دورة تسبيح', 'Round completed'),
-      body: appText(
-        context,
-        'أكملت $done من دورات التسبيح.',
-        'Rounds completed: $done.',
-      ),
-      action: appText(context, 'متابعة التسبيح', 'Continue counting'),
-    );
-  }
+  Future<void> _showRoundComplete({int? rounds}) => showTasbeehComplete(
+    context,
+    phrase: _sequence
+        ? _phrases.map((phrase) => phrase.$1).join(' · ')
+        : _presets[_mode].$1,
+    rounds: rounds ?? _cycles,
+    hadithId: TasbeehVirtue.forMode(
+      _mode,
+      arabic: Localizations.localeOf(context).languageCode == 'ar',
+    ),
+  );
 
   Future<void> _reset() async {
     final confirmed = await showAppPrompt(

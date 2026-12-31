@@ -9,6 +9,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../features/calendar/data/fast_reminder.dart';
+import '../../features/ramadan/data/ramadan_reminders.dart';
 import '../audio/audio_library.dart';
 import '../constants/app_constants.dart';
 import '../settings/settings_repository.dart';
@@ -69,6 +71,9 @@ class NotificationServiceEnhanced {
   static const _reminderId = 21000;
   static const _dhikrId = 21100;
   static const _dhikrSlots = 12;
+  static const _ramadanId = 23000;
+  static const _ramadanSlots = _prayerDays * 2;
+  static const _fastId = 23100;
   static const _reminders = [
     (key: 'morning', hour: 6, title: 'أذكار الصباح'),
     (key: 'evening', hour: 17, title: 'أذكار المساء'),
@@ -146,6 +151,16 @@ class NotificationServiceEnhanced {
       2006,
     ]) {
       await _local.cancel(id);
+    }
+    // Their sound, the first 21 seconds of the adhan, could not be changed.
+    try {
+      for (final channel in ['vibration', 'still']) {
+        await _android?.deleteNotificationChannel(
+          'tamanina_prayer_adhan2_$channel',
+        );
+      }
+    } on PlatformException {
+      // An unused channel left in the settings does no harm.
     }
     unawaited(refresh());
   }
@@ -290,7 +305,9 @@ class NotificationServiceEnhanced {
   bool _isManaged(int id) =>
       (id >= _prayerId && id < _prayerId + _prayerSlots) ||
       (id >= _reminderId && id <= _reminderId + 3) ||
-      (id >= _dhikrId && id < _dhikrId + _dhikrSlots);
+      (id >= _dhikrId && id < _dhikrId + _dhikrSlots) ||
+      (id >= _ramadanId && id < _ramadanId + _ramadanSlots) ||
+      (id >= _fastId && id < _fastId + _prayerDays);
 
   _AdhanSounds _sounds = const _AdhanSounds();
 
@@ -459,6 +476,7 @@ class NotificationServiceEnhanced {
             'id': alert.id,
             'at': alert.at.millisecondsSinceEpoch,
             'title': alert.title,
+            'body': ?alert.body,
             'route': alert.route,
             'sound': alert.sound,
             'adhan': alert.adhan,
@@ -610,12 +628,47 @@ class NotificationServiceEnhanced {
       );
     }
 
-    if (prefs.getBool('prayer_time_notifications') == false) return reminders;
+    final dated = <_Alert>[];
+    for (var day = 0; day < _prayerDays; day++) {
+      final tomorrow = DateTime(now.year, now.month, now.day + day + 1);
+      final occasions = FastReminder.wanted(prefs, tomorrow);
+      if (occasions.isEmpty) continue;
+      final at = tz.TZDateTime(
+        tz.local,
+        now.year,
+        now.month,
+        now.day + day,
+        0,
+        FastReminder.minuteOfDay(prefs),
+      );
+      if (!at.isAfter(now)) continue;
+      // The user chose this time, so quiet hours do not hide it.
+      dated.add((
+        id: _fastId + _civilDay(tomorrow) % _prayerDays,
+        at: at,
+        title: FastReminder.title(arabic: arabic),
+        body: FastReminder.body(tomorrow, occasions, arabic: arabic),
+        channel: 'ramadan',
+        channelLabel: 'Fasting reminders',
+        route: AppRoutes.calendar,
+        sound: sound,
+        vibrate: vibrate,
+        adhan: false,
+        repeat: null,
+      ));
+    }
+
+    final prayerAlerts = prefs.getBool('prayer_time_notifications') != false;
+    final ramadan = [
+      for (final reminder in RamadanReminder.values)
+        if (reminder.minutes(prefs) case final minutes when minutes > 0)
+          (reminder, minutes),
+    ];
     final prayerService = PrayerServiceEnhanced();
     final zone = prayerService.locationTimeZone;
     final today = tz.TZDateTime.from(now, zone);
-    final prayers = <_Alert>[];
-    for (var day = 0; day < _prayerDays; day++) {
+    final planned = prayerAlerts || ramadan.isNotEmpty ? _prayerDays : 0;
+    for (var day = 0; day < planned; day++) {
       final date = tz.TZDateTime(
         zone,
         today.year,
@@ -624,13 +677,26 @@ class NotificationServiceEnhanced {
       );
       final times = await prayerService.getPrayerTimes(date);
       if (times == null) break;
-      final civilDay =
-          DateTime.utc(
-            date.year,
-            date.month,
-            date.day,
-          ).millisecondsSinceEpoch ~/
-          Duration.millisecondsPerDay;
+      final civilDay = _civilDay(date);
+      for (final (reminder, minutes) in ramadan) {
+        final due = reminder.at(times, minutes);
+        if (due == null || !due.isAfter(now)) continue;
+        // The user chose these, so quiet hours do not silence suhoor.
+        dated.add((
+          id: _ramadanId + (civilDay % _prayerDays) * 2 + reminder.index,
+          at: tz.TZDateTime.from(due, tz.local),
+          title: reminder.title(arabic: arabic),
+          body: reminder.body(minutes, arabic: arabic),
+          channel: 'ramadan',
+          channelLabel: 'Fasting reminders',
+          route: AppRoutes.ramadan,
+          sound: sound,
+          vibrate: vibrate,
+          adhan: false,
+          repeat: null,
+        ));
+      }
+      if (!prayerAlerts) continue;
       for (final (index, prayer) in times.allPrayers.indexed) {
         if (!settings.perPrayerEnabled.isEnabled(prayer.name)) continue;
         final name = arabic ? prayer.nameArabic : prayer.name;
@@ -654,7 +720,7 @@ class NotificationServiceEnhanced {
           final audible =
               sound && !muted && (!adhanSelected || settings.adhanVolume > 0);
           final useAdhan = adhanSelected && audible;
-          prayers.add((
+          dated.add((
             id: reminder ? id + 1 : id,
             at: at,
             title: reminder
@@ -664,7 +730,13 @@ class NotificationServiceEnhanced {
                 : arabic
                 ? 'حان وقت $name'
                 : 'It’s time for $name',
-            body: null,
+            // iOS stops every notification sound at 30 seconds; opening the
+            // alert plays the whole adhan.
+            body: useAdhan && !_isAndroid
+                ? arabic
+                      ? 'اضغط لسماع الأذان كاملًا'
+                      : 'Tap to hear the full adhan'
+                : null,
             channel: 'prayer',
             channelLabel: 'Prayer alerts',
             route: useAdhan
@@ -678,9 +750,14 @@ class NotificationServiceEnhanced {
         }
       }
     }
-    prayers.sort((a, b) => a.at.compareTo(b.at));
-    return [...reminders, ...prayers];
+    dated.sort((a, b) => a.at.compareTo(b.at));
+    return [...reminders, ...dated];
   }
+
+  /// Days since 1970, the same for every time on one date.
+  static int _civilDay(DateTime date) =>
+      DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/
+      Duration.millisecondsPerDay;
 
   NotificationDetails _details(
     String channel,
@@ -692,7 +769,7 @@ class NotificationServiceEnhanced {
   }) => NotificationDetails(
     android: AndroidNotificationDetails(
       'tamanina_${channel}_${adhan
-          ? 'adhan2'
+          ? 'adhan3'
           : sound
           ? 'sound'
           : 'silent'}_${vibrate ? 'vibration' : 'still'}',
@@ -701,12 +778,12 @@ class NotificationServiceEnhanced {
       priority: Priority.high,
       playSound: sound,
       enableVibration: vibrate,
-      // The adhan clip plays on the alarm stream so silent mode does not mute it.
+      // The whole adhan, on the alarm stream so silent mode does not mute it.
       audioAttributesUsage: adhan
           ? AudioAttributesUsage.alarm
           : AudioAttributesUsage.notification,
       sound: adhan
-          ? const RawResourceAndroidNotificationSound('adhan_alert')
+          ? const RawResourceAndroidNotificationSound('adhan_full')
           : null,
     ),
     iOS: DarwinNotificationDetails(
