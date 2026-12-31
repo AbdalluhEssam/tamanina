@@ -12,7 +12,11 @@ For store metadata, signing, and release builds, see the [production release gui
 ## Features
 
 - Read the full offline Quran in the standard 604-page order. The reader includes surah and juz indexes, verse search, bookmarks, and reading history. Download a page's recitation once for offline playback. Recitation can continue with the screen locked and is controllable from the system media controls.
-- Count tasbeeh, complete adhkar collections, and view your activity. Your progress and favorites are stored on the device.
+- Follow Ramadan with a fasting countdown, a shareable timetable, daily deeds, a log of fasted and owed days, and suhoor and iftar reminders. Plan a khatma that adjusts itself when a day is missed.
+- Long-press an ayah for its tafsir, or read the tafsir page by page. It works offline.
+- Browse the Hijri calendar with its occasions, turn on reminders for voluntary fasts, and work out zakat on money from the gold price you enter.
+- Keep a worship streak, answer a gentle question about the latest prayer, and see the prayer times in a quiet Android notification.
+- Count tasbeeh, complete the daily adhkar, and look up duas for daily situations, from the Quran and for prayer. Every dhikr shows its narration and grade. Your progress and favorites are stored on the device.
 - Calculate prayer times and a Qibla bearing on the device using GPS or a selected city. Live direction depends on the device's compass.
 - Enable device notifications for prayer and adhkar alerts. Set morning, evening, bedtime, and Friday reminders, or choose daytime dhikr every one to four hours. Quiet hours mute prayer alerts and pause dhikr reminders. The app prepares up to 30 days of prayer times on the device. Android schedules them locally and plays the full bundled adhan with exact alarm access. iOS schedules the nearest alerts within its pending-notification limit and refills from the saved plan when iOS permits background refresh. Its short adhan alert opens the full recording when tapped.
 - Use the Tamanina assistant to find verses and get help with the app offline. Enable on-device AI for open-ended questions after downloading its model.
@@ -38,7 +42,7 @@ The key is readable from the app, so keep the Groq account on the free plan with
 
 - **Updates** — Tamanina checks the stores with `new_version_plus` from Settings and at most once per day after the home screen opens. A published store listing is required. The iOS lookup defaults to Egypt. Build overrides are `TAMANINA_IOS_STORE_BUNDLE_ID`, `TAMANINA_ANDROID_STORE_PACKAGE`, and `TAMANINA_STORE_COUNTRY` (iOS lookup region).
 - **Android** — Add Tamanina via Settings → Home-screen widgets, or from the launcher’s widget list. Tap the Dhikr or Prayer button to switch, and tap the content to open its screen. Exact prayer-alert timing can be enabled separately under Notifications.
-- **iOS** — Add Tamanina Prayer or Tamanina Dhikr in the Home Screen widget gallery. Both support small and medium sizes and can be stacked. For device and distribution builds, provision the App Group `group.com.abdalluh.tamanina` for both Runner and the `com.abdalluh.tamanina.Widgets` extension in the same Apple Developer team.
+- **iOS** — Add the Prayer, Dhikr, Tasbeeh or Streak widget from the Home Screen widget gallery, or the prayer times on the Lock Screen. For device and distribution builds, provision the App Group `group.com.abdalluh.tamanina` for both Runner and the `com.abdalluh.tamanina.Widgets` extension in the same Apple Developer team.
 - Widget prayer data is calculated on the device and shared for the next 35 days. Open Tamanina after selecting a city or if the widget asks to refresh. The system may adjust the exact timing of Home Screen refreshes.
 
 ## 🏗️ Architecture
@@ -58,15 +62,21 @@ lib/
 │   └── utils/          # Utility classes
 ├── features/
 │   ├── adhkar/         # Azkar feature
+│   ├── calendar/       # Hijri calendar and voluntary fasts
 │   ├── chatbot/        # AI assistant
+│   ├── hifz/           # Recitation test
 │   ├── home/           # Home screen with prayer times
+│   ├── khatma/         # Quran completion plan
 │   ├── onboarding/     # First-time user onboarding
 │   ├── prayer_times/   # Prayer times detail
 │   ├── qibla/          # Qibla compass
-│   ├── quran/          # Quran reader
+│   ├── quran/          # Quran reader and tafsir
+│   ├── ramadan/        # Ramadan companion
 │   ├── settings/       # App settings
 │   ├── splash/         # Splash screen
-│   └── tasbeeh/        # Digital tasbih counter
+│   ├── statistics/     # Worship log, streak and prayer check-in
+│   ├── tasbeeh/        # Digital tasbih counter
+│   └── zakat/          # Zakat calculator
 ├── app.dart            # App widget
 ├── main.dart           # Entry point
 └── app_bloc_observer.dart

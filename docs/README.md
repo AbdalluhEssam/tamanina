@@ -6,6 +6,7 @@
 | [../QUICK_START.md](../QUICK_START.md) | First run |
 | [../DEVELOPER_GUIDE.md](../DEVELOPER_GUIDE.md) | Project structure, adding a feature, theme, testing |
 | [../PRODUCTION_RELEASE.md](../PRODUCTION_RELEASE.md) | Store metadata, signing, release builds |
+| [worship.md](worship.md) | Ramadan, khatma, tafsir, streak, widgets, and where the texts come from |
 | [hifz/](hifz/README.md) | Recitation test (اختبار الحفظ) |
 
 ## Recitation test (hifz)
@@ -48,9 +49,9 @@ On Android the service plays scheduled adhans on the alarm stream:
 - `AdhanPlaybackService.status` reports `active`, `playing` and `paused`. Only `active: false`
   means the adhan has ended.
 
-On iOS, scheduled alerts delivered in the background use the system notification sound. The full
-recording plays inside Tamanina, where its volume can be adjusted. Custom iOS notification sounds
-have a 30-second limit. [Apple's notification sound documentation](https://developer.apple.com/documentation/usernotifications/unnotificationsound)
+On iOS an app that is closed cannot play the adhan itself; the notification sound can, for at most 30
+seconds. `adhan_alert.caf` therefore holds the opening of the adhan with all four takbirs and fades out
+at 29.5 seconds. Tapping the alert plays the full recording inside Tamanina. [Apple's notification sound documentation](https://developer.apple.com/documentation/usernotifications/unnotificationsound)
 
 ## Recitation playback
 
