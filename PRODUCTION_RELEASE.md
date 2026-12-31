@@ -1,13 +1,13 @@
 # تجهيز إصدار طمأنينة للنشر
 
-آخر تحقق محلي في 24 نوفمبر 2026. هذا الدليل يجمع حالة الإصدار، نصوص المتجرين، الإفصاحات المبنية على الكود، وخطوات التوقيع والاختبار والرفع.
+آخر تحقق محلي في 31 ديسمبر 2026. هذا الدليل يجمع حالة الإصدار، نصوص المتجرين، الإفصاحات المبنية على الكود، وخطوات التوقيع والاختبار والرفع.
 
 ## الإصدار ومعرّفات التطبيق
 
 | الحقل | القيمة |
 | --- | --- |
 | اسم التطبيق | طمأنينة · Tamanina |
-| الإصدار في المشروع | `1.0.1+2` |
+| الإصدار في المشروع | `1.1.0+15` |
 | Android application ID وiOS bundle ID | `com.abdalluh.tamanina` |
 | iOS WidgetKit extension | `com.abdalluh.tamanina.Widgets` |
 | iOS App Group | `group.com.abdalluh.tamanina` |
@@ -67,15 +67,31 @@
 
 - اطّلع على مواقيت الصلاة والعدّ التنازلي للصلاة التالية، واضبط طريقة الحساب بحسب موقعك أو المدينة التي تختارها.
 - فعّل تنبيهات مواقيت الصلاة والأذان حسب أذونات جهازك وإعدادات التنبيهات.
-- اقرأ أذكار الصباح والمساء، واستخدم السبحة، وتابع وردك وعباداتك اليومية.
-- أضف ويدجت طمأنينة إلى الشاشة الرئيسية للوصول إلى المواقيت والأذكار والسبحة والقرآن.
-- استمع إلى التلاوة، ونزّل ما تريد سماعه لاحقًا أثناء التنقّل.
+- اقرأ أذكار الصباح والمساء وبعد الصلاة والنوم وأدعية المواقف، ومع كل ذكر مصدره ودرجته.
+- رفيق رمضان: عدّاد للإمساك والإفطار، وإمساكية تشاركها، وأعمال كل يوم، وأيام القضاء، وتذكير بالسحور والإفطار.
+- ضع خطة لختم القرآن تعيد توزيع وردك إذا فاتك يوم، واختبر حفظك بصوتك ليظهر لك الخطأ وصوابه.
+- اضغط مطوّلًا على أي آية لقراءة تفسيرها، أو اقرأ تفسير الصفحة كاملة.
+- حافظ على ثباتك اليومي، وسجّل صلاتك في جماعة أو منفردًا.
+- تابع التقويم الهجري ومناسباته، وفعّل تذكير صيام التطوّع، واحسب زكاة مالك.
+- أضف ويدجت المواقيت أو ثباتك أو الذكر أو السبحة إلى الشاشة الرئيسية.
+- استمع إلى التلاوة بصوت القارئ الذي تختاره، ونزّل ما تريد سماعه لاحقًا أثناء التنقّل.
 
-المصحف والأذكار وحساب المواقيت تعمل دون اتصال. يحتاج تنزيل التلاوات إلى الإنترنت أول مرة، وتُشغّل الملفات المحفوظة بعدها من جهازك.
+المصحف والتفسير والأذكار وحساب المواقيت تعمل دون اتصال. يحتاج تنزيل التلاوات إلى الإنترنت أول مرة، وتُشغّل الملفات المحفوظة بعدها من جهازك.
 
 **ملاحظات الإصدار**
 
-مصحف كامل للقراءة دون إنترنت، ومواقيت صلاة محسوبة على جهازك، وتنبيهات للأذان والأذكار، وويدجت للشاشة الرئيسية.
+جديد طمأنينة لرمضان:
+• رفيق رمضان: إمساكية، وعدّاد الإفطار، وأعمال كل يوم، وأيام القضاء
+• خطة لختم القرآن تتكيّف مع أيامك
+• التفسير الميسر لكل آية دون إنترنت
+• اختر قارئك، واختبر حفظك بسرعة أكبر مع تصحيح الخطأ
+• ثباتك اليومي وويدجت خاص به
+• أذكار وأدعية بمصادرها ودرجاتها
+• التقويم الهجري وتذكير صيام التطوّع وحاسبة الزكاة
+
+أضف هذا السطر في Google Play فقط، لأن Apple ترفض ذكر المنصات الأخرى:
+
+• أذان أكثر ثباتًا، ومواقيت الصلاة في شريط الإشعارات
 
 ## Store listing in English
 
@@ -92,15 +108,31 @@ Keep Quran reading, daily remembrance and prayer times together with Tamanina. R
 
 - See the next prayer and count down to its time. Choose your city or use your location and preferred calculation method.
 - Set prayer reminders and adhan alerts according to your device permissions and notification settings.
-- Read morning and evening adhkar, use the tasbeeh counter and follow your daily worship progress.
-- Add Tamanina widgets to your Home Screen for prayer times, remembrance, tasbeeh and the Quran.
-- Listen to recitations and download them ahead of a trip.
+- Read adhkar for the morning, evening, sleep and after prayer, and duas for daily situations, each with its source and grade.
+- Follow Ramadan with a fasting countdown, a shareable timetable, daily deeds, make-up days, and suhoor and iftar reminders.
+- Plan a khatma that spreads missed pages over the days left, and recite from memory to see each mistake with its correction.
+- Press and hold any ayah for its tafsir, or read the tafsir of a whole page.
+- Keep a daily worship streak and log each prayer, in congregation or alone.
+- Browse the Hijri calendar, turn on reminders for voluntary fasts, and work out zakat on your money.
+- Add widgets for prayer times, your streak, remembrance or tasbeeh to your Home Screen.
+- Listen to the reciter you choose, and download recitations ahead of a trip.
 
-Quran reading, adhkar and prayer calculations work offline. Download recitations with an internet connection to listen offline afterward.
+Quran reading, tafsir, adhkar and prayer calculations work offline. Download recitations with an internet connection to listen offline afterward.
 
 **Release notes**
 
-Read the full Quran offline, follow locally calculated prayer times, set adhan and adhkar reminders, and add worship widgets to your Home Screen.
+New in Tamanina for Ramadan:
+• Ramadan companion: timetable, iftar countdown, daily deeds and make-up days
+• A khatma plan that adapts to your days
+• Offline tafsir for every ayah
+• Choose your reciter, and test your memorization faster with corrections
+• A daily streak with its own widget
+• Adhkar and duas with sources and grades
+• Hijri calendar, voluntary-fast reminders and a zakat calculator
+
+Add this line on Google Play only. It describes Android features:
+
+• More reliable adhan, with prayer times in the notification shade
 
 Apple allows a name and subtitle of up to 30 characters each. Google Play allows 30 for the name, 80 for the short description and 4,000 for the full description. Use an ASCII comma between keywords when pasting into App Store Connect. [Apple app information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/) · [Play store listing](https://support.google.com/googleplay/android-developer/answer/9859152)
 
@@ -145,13 +177,13 @@ You can remove the assistant model in the app, manage permissions in device sett
 | Firebase Cloud Messaging | راجع `Device ID` في Apple و`Device or other IDs` في Google بناءً على معرّف التثبيت ورمز إيصال الإشعار. الغرض الأساسي App Functionality، ويبدأ التكامل تلقائيًا عند تشغيل التطبيق. راجع أيضًا Other Diagnostic Data وOther Data Types المذكورتين في ملف الخصوصية المرفق لـ FirebaseMessaging، ونطاق بيانات SDK على Android. حسم الارتباط بالهوية وتصنيف المشاركة يعتمد على الإعدادات وعلاقة مزود الخدمة |
 | الموقع | يسمح النظام بالموقع أثناء الاستخدام. حساب الصلاة والقبلة محلي. راجع أي إرسال من خدمة تحويل الإحداثيات إلى اسم مدينة، نوع الدقة، معالجة البيانات واحتفاظ مزوّد النظام بها. المدينة اليدوية متاحة |
 | القراءة والعبادات والمحادثات المحلية | التخزين المحلي يشمل العلامات، التقدم، الإعدادات، ومحادثات المساعد المحلي. يستثني التطبيق مجلدي التلاوات ونموذج المساعد القابلَين لإعادة التنزيل من النسخ الاحتياطي في النظامين |
-| طلبات المتجر وCDN | مراجعة بيانات الطلب وسياسة احتفاظ `cdn.islamic.network` وHugging Face ومزودي الشبكة، بما فيها IP وبيانات الجهاز حسب الاستخدام. طلبات التنزيل يبدأها المستخدم |
+| طلبات المتجر وCDN | مراجعة بيانات الطلب وسياسة احتفاظ `cdn.islamic.network` و`audio.qurancdn.com` (كلمات اختبار الحفظ) وHugging Face ومزودي الشبكة، بما فيها IP وبيانات الجهاز حسب الاستخدام. طلبات التنزيل يبدأها المستخدم |
 | المساعد عبر الإنترنت | غير مفعّل بدون `TAMANINA_GUIDE_URL`. تشغيله يتطلب مراجعة إفصاح الأسئلة وسجل الرسائل والاحتفاظ والمزوّد قبل إصدار مختلف |
 | الإعلانات والتتبّع والتحليلات | البناء الحالي لا يدمج SDK للإعلانات أو Firebase Analytics أو Crashlytics. جهّز إجابات الإعلان والتتبّع بحسب تكاملات نسخة الرفع الفعلية |
 | الحساب والحذف | جميع الشاشات العامة مفتوحة بدون تسجيل دخول. اشرح حذف البيانات المحلية ومسار طلب حذف البيانات التي يعالجها المزود في سياسة الخصوصية |
 | Android exact alarms | `SCHEDULE_EXACT_ALARM` وصول خاص يوافق عليه المستخدم لتوقيت الصلاة. يعرض التطبيق تنبيهات بديلة عند غياب الموافقة. راجع التصريح الظاهر في Console للمانيفست المرفوع |
 | Android foreground media | `FOREGROUND_SERVICE_MEDIA_PLAYBACK` للصوت الذي يسمعه المستخدم. إذا طلبت Console فيديو التصريح، صوّر بدء تشغيل التلاوة، استمرار الصوت بعد إغلاق الشاشة، ثم إيقافه من أدوات التحكم. أظهر أيضًا إذن المنبّهات وطريقة إيقاف الأذان من الإشعار |
-| iOS background modes | `audio` للتلاوة، `fetch` لتجديد طابور التنبيهات حين يتيح النظام الوقت، و`remote-notification` لتكامل FCM. الأذان المحلي يستخدم ملف صوت 21 ثانية مع التنبيه |
+| iOS background modes | `audio` للتلاوة، `fetch` لتجديد طابور التنبيهات حين يتيح النظام الوقت، و`remote-notification` لتكامل FCM. الأذان المحلي يستخدم ملف صوت 29.5 ثانية مع التنبيه، وحد النظام 30 ثانية |
 | iOS export compliance | راجع أسئلة التشفير بناءً على HTTPS عبر النظام والتحقق SHA-256 وSDKs المرفقة. أثبت إجابة الناشر قبل تثبيت قيمة `ITSAppUsesNonExemptEncryption` |
 | الأذونات المرفقة من التبعيات | افحص المانيفست النهائي بعد دمج التبعيات. خدمتا الموقع والمساعد المحلي تعملان بالربط من التطبيق، وخدمات foreground المعلنة مخصصة للصوت. سجّل أي تصريح إضافي تطلبه Console قبل الإرسال |
 
